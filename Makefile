@@ -49,6 +49,8 @@ NOTHFS := ./src/filesystem/nothfs.c
 NOTHFS_O := ./src/filesystem/nothfs.o
 VFS := ./src/filesystem/vfs.c
 VFS_O := ./src/filesystem/vfs.o
+PROC := ./src/process/process.c
+PROC_O := ./src/process/process.o
 
 MKFS := ./src/filesystem/mkfs.c
 MKFS_OUT := ./scripts/mkfs.nothfs 
@@ -94,9 +96,10 @@ kernel:
 	$(CC) $(CFLAGS) -o $(BDEV_O) $(BDEV)
 	$(CC) $(CFLAGS) -o $(NOTHFS_O) $(NOTHFS)
 	$(CC) $(CFLAGS) -o $(VFS_O) $(VFS)
+	$(CC) $(CFLAGS) -o $(PROC_O) $(PROC)
 	$(LD) $(LDFLAGS) -T $(LINK) -o $(KER) $(KE_O) $(K_O) $(VGA_O) $(FUNC_O) $(INT_O) $(HAND_O) \
 	$(APIC_O) $(SHELL_O) $(MOUSE_O) $(PMM_O) $(SOUND_O) $(VMM_O) $(HEAP_O) $(ATA_O) $(BDEV_O) \
-	$(NOTHFS_O) $(VFS_O)
+	$(NOTHFS_O) $(VFS_O) $(PROC_O)
 	objcopy -O binary $(KER) $(KERN)
 	cp $(KER) ./debug
 	rm -rf $(KER)
