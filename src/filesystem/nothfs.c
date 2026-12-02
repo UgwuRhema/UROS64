@@ -35,7 +35,8 @@ nothfs_mount(struct block_device *dev)
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
 	//let's save the amount of sectors
-	uint16_t disk_info[256];
+    uint16_t disk_info[256];
+    /*clean*/ memset(disk_info, 0, sizeof(disk_info));
     for (int i = 0; i < 256; ++i) /*get the 512 metadata*/
         disk_info[i] = inw(ATA_PRIMARY_DATA);
     /*pull out the 28-bit total sectors from words 60 and 61*/
