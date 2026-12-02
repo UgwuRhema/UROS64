@@ -53,6 +53,7 @@ struct nothfs_mount_info_t {
 	struct block_device *dev;
 	uint64_t volume_start_lba;
 	struct nothfs_superblock superblock;
+	uint32_t total_sectors; /*we create this so we can save the total amount of sectors*/
 };
 
 /*important pre-definitions*/
