@@ -114,6 +114,11 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kp_log_var("(kp_log_var test)pointer %p", DONE, ptr);
 	kp_log_var("(kp_Log_var test)hexadecimal of val 0x%x", DONE, *ptr);
 	kp_log_var("(kp_log_var test)val %d", DONE, *ptr);
+    /*---DEBUG---*/
+    /*test for reading total sectors*/
+    kprint("Total sectors on disk: ", WHITE);
+    kprint_num((uint64_t)nothfs_root.total_sectors, WHITE); kprint("\n", 0);
+    /*---END DEBUG---*/
 	kernel_heap_free(ptr);
 	sleep(900);
 	shell_init();
