@@ -12,3 +12,4 @@ boot/new_increased_page_style
 *.elf
 scripts/mkfs.nothfs
 res/gristle
+*swp*
