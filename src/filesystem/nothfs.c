@@ -18,7 +18,7 @@ _Static_assert(sizeof(struct nothfs_superblock) <= 512,
 _Static_assert(sizeof(struct nothfs_dirent_t) == NOTHFS_DIRENT_SIZE,
                "nothfs dirent size must match NOTHFS_DIRENT_SIZE");
 
-uint32_t *nothfs_bitmap;
+uint8_t *nothfs_bitmap;
 
 int /*-1 on device error, 1 on signature error so we can distinguish*/
 nothfs_mount(struct block_device *dev)
@@ -42,7 +42,14 @@ nothfs_mount(struct block_device *dev)
     /*pull out the 28-bit total sectors from words 60 and 61*/
 	nothfs_root.total_sectors = ((uint32_t)disk_info[61] << 16) | disk_info[60];
     /*this allocate a bitmap for 20480 sectors*/
-	nothfs_bitmap = (uint32_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
+	uint8_t *buf = (uint8_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
+	if (dev->read(dev, NOTHFS_DIR_SECTORS + sb.bitmap_start, 5, buf) != 0)
+	{
+		kp_log_var("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
+				NOTHFS_DIR_SECTORS + sb.bitmap_start);
+		return -1;
+	}
+	nothfs_bitmap = buf;
 	return 0;/*success*/
 }
 

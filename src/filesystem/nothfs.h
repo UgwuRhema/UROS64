@@ -56,6 +56,14 @@ struct nothfs_mount_info_t {
 	uint32_t total_sectors; /*we create this so we can save the total amount of sectors*/
 };
 
+extern uint8_t *nothfs_bitmap;
+
+/*macro functions*/
+#define nothfs_bitmap_test(uint64_t sector)
+
+#define nothfs_bitmap_set(uint64_t sector)
+#define nothfs_bitmap_clear(uint64_t sector)
+
 /*important pre-definitions*/
 struct vfs_file_t;
 struct vfs_node_t;
