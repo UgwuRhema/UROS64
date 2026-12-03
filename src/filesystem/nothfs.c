@@ -56,6 +56,8 @@ nothfs_alloc_sector(void)
     /*get the superblock*/
     const struct nothfs_superblock *sb = &nothfs_root.superblock;
     uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
+    if (!nothfs_bitmap || !nothfs_root.dev)
+        return UINT64_MAX;
     /*bitmap holds one bit per volume LBA*/
     uint64_t capacity = (uint64_t)sb->bitmap_sectors * ssize * 8;
     uint64_t total = sb->total_sectors; /* volume realtive count */
@@ -76,11 +78,13 @@ nothfs_alloc_sector(void)
         {
             nothfs_bitmap_set(nothfs_bitmap, s); /*mark used*/
             uint64_t byte_index = s / 8;
-            uint64_t bitmap_sector_index = byte_index / 512;
+            uint64_t bitmap_sector_index = byte_index / ssize;
             uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sector_index;
-            uint8_t *ram_address = nothfs_bitmap + (bitmap_sector_index * 512);
-            if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_address) != 0)
+            uint8_t *ram_address = nothfs_bitmap + (bitmap_sector_index * ssize);
+            if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_address) != 0) {
+                nothfs_bitmap_clear(nothfs_bitmap, s);
                 return UINT64_MAX;
+            }
             return s; /*vol relative*/
         }
     }
@@ -91,6 +95,8 @@ void
 nothfs_free_sector(uint64_t sector)
 {
     const struct nothfs_superblock *sb = &nothfs_root.superblock;
+    uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
+    if (!nothfs_bitmap || !nothfs_root.dev) return;
     /*if the bit is set...*/
     if (nothfs_bitmap_test(nothfs_bitmap, sector))
     {
@@ -98,9 +104,9 @@ nothfs_free_sector(uint64_t sector)
         nothfs_bitmap_clear(nothfs_bitmap, sector);
         /*now let's write to the disk...*/
         uint64_t byte_index = sector / 8;
-        uint64_t bitmap_sec_index = byte_index / 512;
+        uint64_t bitmap_sec_index = byte_index / ssize;
         uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sec_index;
-        uint8_t *ram_addr = nothfs_bitmap + (bitmap_sec_index * 512);
+        uint8_t *ram_addr = nothfs_bitmap + (bitmap_sec_index * ssize);
         if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_addr) != 0)
             return;
         return;
