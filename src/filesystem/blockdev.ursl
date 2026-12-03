@@ -1,0 +1,7 @@
+%struc block_device {
+	name u8*; //block device name
+	sector_count u64;
+	sector_size u32;
+	//don't have function pointers yet
+	driver_data vd*; //void pointer
+};
