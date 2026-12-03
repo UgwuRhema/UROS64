@@ -80,10 +80,23 @@ nothfs_alloc_sector(void)
         if (!nothfs_bitmap_test(nothfs_bitmap, s))
         {
             nothfs_bitmap_set(nothfs_bitmap, s); /*mark used*/
+            if (nothfs_root.dev->write(nothfs_root.dev, 
+                NOTHFS_VOLUME_LBA + s, 5, nothfs_bitmap) != 0)
+                return UINT64_MAX; /*right?*/
             return s; /*vol relative*/
         }
     }
     return UINT64_MAX; /*full / error; 0 is reserved for the superblock*/
+}
+
+void
+nothfs_free_sector(uint64_t sector)
+{
+    if (nothfs_bitmap_test(nothfs_bitmap, sector))
+    {
+        nothfs_bitmap_clear(nothfs_bitmap, sector);
+    }
+    return;
 }
 
 void
