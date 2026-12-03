@@ -143,7 +143,7 @@ q:
 		-drive format=raw,file=$(IMG),if=ide \
 		-m 1.5G \
 		-smp 4 \
-		-cpu Nehalem \
+		-cpu Skylake-Server-v5 \
 		-machine pc,pcspk-audiodev=snd0 \
 		-audiodev alsa,id=snd0 \
 		-display gtk \
