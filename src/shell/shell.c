@@ -321,6 +321,7 @@ execute_command(int argc, char **argv)
                         vfs_close(&file);
                         return;
                     }
+                    vfs_close(&file);/*done with the looked-up directory node*/
                 } else {
                     kprint("(UTILS)dir: couldn't open ", WHITE); kprint(dir_name, WHITE);
                     kprint(", doesn't exist\n", WHITE);
@@ -357,6 +358,7 @@ execute_command(int argc, char **argv)
                         vfs_close(&file);
                         return;
                     }
+                    vfs_close(&file);/*done with the looked-up directory node*/
                     return;
                 } else {
                     kprint("(UTILS)dir: couldn't open ", WHITE); kprint(dirname, WHITE);
@@ -380,6 +382,7 @@ execute_command(int argc, char **argv)
 			if (nothfs_file.node->flags == VFS_DIR) { /*if vfs_file_t is holding the node of type
 			VFS_DIR, normally cat shouldn't be able to display contents of a directory*/
 				kp_log_var("(UTILS)cat: Cannot cat a directory. ", NOT_DONE);
+				vfs_close(&nothfs_file);
 				return;
 			}
 			/*real men use the heap*/

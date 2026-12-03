@@ -114,6 +114,10 @@ pmm_dump_stats(void)
 	kprint("\n", WHITE);
 	if (a == c && a != b) kprint("PMM: self-test OK\n", GREEN);
 	else kprint("PMM: self-test FAILED\n", GREEN);
+	/*the test pages must go back to the allocator, otherwise every boot
+	 *permanently leaks two frames*/
+	pmm_free(b);
+	pmm_free(c);
 }
 
 static void

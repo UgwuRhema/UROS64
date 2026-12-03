@@ -19,6 +19,8 @@ _Static_assert(sizeof(struct nothfs_dirent_t) == NOTHFS_DIRENT_SIZE,
                "nothfs dirent size must match NOTHFS_DIRENT_SIZE");
 
 uint8_t *nothfs_bitmap;
+/*size of the allocation backing nothfs_bitmap, so a remount can reuse it*/
+static uint64_t nothfs_bitmap_size = 0;
 
 int /*-1 on device error, 1 on signature error so we can distinguish*/
 nothfs_mount(struct block_device *dev)
@@ -31,21 +33,42 @@ nothfs_mount(struct block_device *dev)
 		return -1;
 	if (strcmp((char *)sb.signature, "NOTHFS") != 0)
 		return 1;
+	/*the bitmap size is dictated by the on-disk superblock*/
+	uint64_t bitmap_size = (uint64_t)dev->sector_size * sb.bitmap_sectors;
+	if (bitmap_size == 0)
+		return -1;
 	nothfs_root.dev = dev;
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
 	//let's save the amount of sectors
     /*pull out the 28-bit total sectors from words 60 and 61*/
-    /*this allocate a bitmap for 20480 sectors*/
-	uint8_t *buf = (uint8_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
-	memset(buf, 0, dev->sector_size * sb.bitmap_sectors); /*clean*/
+    /*reuse the bitmap if we already have one big enough; 'mnt' must not
+     *allocate a fresh bitmap on every mount*/
+	uint8_t *buf = nothfs_bitmap;
+	int allocated = 0;
+	if (!buf || nothfs_bitmap_size < bitmap_size) {
+		buf = (uint8_t *)kernel_heap_malloc(bitmap_size);
+		if (!buf)
+			return -1;
+		memset(buf, 0, bitmap_size); /*clean*/
+		allocated = 1;
+	}
 	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, sb.bitmap_sectors, buf) != 0)
 	{
 		kp_log_var("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
 				NOTHFS_DIR_SECTORS + sb.bitmap_start);
+		/*only free a buffer we just allocated; a reused bitmap stays valid*/
+		if (allocated)
+			kernel_heap_free(buf);
 		return -1;
 	}
-	nothfs_bitmap = buf;
+	if (allocated) {
+		/*the old bitmap, if any, was too small*/
+		if (nothfs_bitmap)
+			kernel_heap_free(nothfs_bitmap);
+		nothfs_bitmap = buf;
+		nothfs_bitmap_size = bitmap_size;
+	}
 	return 0;/*success*/
 }
 
@@ -210,6 +233,7 @@ nothfs_readdir(struct vfs_node_t *dir)
 		} else {
 			kprint("Something really went wrong.\n",
 					PURPLE);
+			kernel_heap_free(buffer);
 			return 0;
 		}
 	}

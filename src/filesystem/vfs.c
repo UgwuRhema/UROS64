@@ -45,9 +45,18 @@ vfs_open(const char *path, struct vfs_file_t *file)
 			return -1;
 		memcpy(component, ptr, len);/*copy the current component string*/
 		component[len] = '\0';/*null terminate the string*/
-		found = found->ops->lookup(found, component);/*look the current component up*/
-		if (!found)
+		struct vfs_node_t *next = found->ops->lookup(found, component);/*look the current component up*/
+		if (!next) {
+			/*release an intermediate directory node before bailing out*/
+			if (found != vfs_root)
+				kernel_heap_free(found);
 			return -1;/*doesn't exist*/
+		}
+		/*lookup() hands back a brand new node; drop the intermediate one so
+		 *deep paths don't leak every directory component*/
+		if (found != vfs_root && next != found)
+			kernel_heap_free(found);
+		found = next;
 		ptr = end;
 	}
 	file->node = found;
@@ -72,7 +81,9 @@ vfs_close(struct vfs_file_t *file)
 {
 	if (!file || !file->node)
 		return;
-	kernel_heap_free((void *)file->node);/*free the inode lookup created*/
+	/*vfs_root is a single long-lived node owned by the VFS, not a lookup result*/
+	if (file->node != vfs_root)
+		kernel_heap_free((void *)file->node);/*free the inode lookup created*/
 	file->node = NULL;
 	/*we'll worry about reference count later*/
 }
