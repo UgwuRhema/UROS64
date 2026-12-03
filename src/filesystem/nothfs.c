@@ -75,9 +75,12 @@ nothfs_alloc_sector(void)
         if (!nothfs_bitmap_test(nothfs_bitmap, s))
         {
             nothfs_bitmap_set(nothfs_bitmap, s); /*mark used*/
-            if (nothfs_root.dev->write(nothfs_root.dev, 
-                NOTHFS_VOLUME_LBA + s, 5, nothfs_bitmap) != 0)
-                return UINT64_MAX; /*right?*/
+            uint64_t byte_index = s / 8;
+            uint64_t bitmap_sector_index = byte_index / 512;
+            uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sector_index;
+            uint8_t *ram_address = nothfs_bitmap + (bitmap_sector_index * 512);
+            if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_address) != 0)
+                return UINT64_MAX;
             return s; /*vol relative*/
         }
     }
@@ -87,9 +90,20 @@ nothfs_alloc_sector(void)
 void
 nothfs_free_sector(uint64_t sector)
 {
+    const struct nothfs_superblock *sb = &nothfs_root.superblock;
+    /*if the bit is set...*/
     if (nothfs_bitmap_test(nothfs_bitmap, sector))
     {
+        /*clear it*/
         nothfs_bitmap_clear(nothfs_bitmap, sector);
+        /*now let's write to the disk...*/
+        uint64_t byte_index = sector / 8;
+        uint64_t bitmap_sec_index = byte_index / 512;
+        uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sec_index;
+        uint8_t *ram_addr = nothfs_bitmap + (bitmap_sec_index * 512);
+        if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_addr) != 0)
+            return;
+        return;
     }
     return;
 }
