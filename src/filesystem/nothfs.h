@@ -70,7 +70,7 @@ extern uint8_t *nothfs_bitmap;
 	} while(0)
 
 #define nothfs_bitmap_test(map, sec) \
-	(((bitmap)[(sec) / 8] & (uint8_t)(1U << ((sec) % 8))) != 0)
+	(((map)[(sec) / 8] & (uint8_t)(1U << ((sec) % 8))) != 0)
 
 extern uint64_t nothfs_alloc_sector(void);
 extern void nothfs_free_sector(uint64_t sector);

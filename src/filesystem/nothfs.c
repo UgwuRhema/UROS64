@@ -44,7 +44,7 @@ nothfs_mount(struct block_device *dev)
     /*this allocate a bitmap for 20480 sectors*/
 	uint8_t *buf = (uint8_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
 	memset(buf, 0, dev->sector_size * sb.bitmap_sectors); /*clean*/
-	if (dev->read(dev, NOTHFS_DIR_SECTORS + sb.bitmap_start, 5, buf) != 0)
+	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, 5, buf) != 0)
 	{
 		kp_log_var("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
 				NOTHFS_DIR_SECTORS + sb.bitmap_start);
