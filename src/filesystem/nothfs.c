@@ -208,7 +208,9 @@ nothfs_readdir(struct vfs_node_t *dir)
 			kprint(" ", WHITE);/*space between*/
 			file_count++;
 		} else {
-			kprint("Not a File\n", PURPLE);
+			kprint("Something really went wrong.\n",
+					PURPLE);
+			return 0;
 		}
 	}
 	kprint_c('\n', WHITE);/*goog newline*/
