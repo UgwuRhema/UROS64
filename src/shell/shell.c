@@ -9,6 +9,9 @@
 char cmd_buf[CMD_MAX_LEN] = {0};
 size_t cmd_idx = 0;
 
+/*current working directory tracker*/
+static char cwd[256] = "/";
+
 void
 execute_command(int argc, char **argv)
 {
