@@ -115,12 +115,6 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kp_log_var("(kp_Log_var test)hexadecimal of val 0x%x", DONE, *ptr);
 	kp_log_var("(kp_log_var test)val %d", DONE, *ptr);
 	kernel_heap_free(ptr);
-	/*---LET'S FIND A NEW CLUS---*/
-	uint64_t test_clus = nothfs_alloc_sector();
-	if (test_clus == UINT64_MAX)
-		kprint("DISK_FULL\n", PURPLE);
-	else
-		kp_log_var("test lba: %d", DONE, test_clus);
 	sleep(900);
 	shell_init();
     /* infinte loop */
