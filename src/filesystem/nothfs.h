@@ -72,6 +72,9 @@ extern uint8_t *nothfs_bitmap;
 #define nothfs_bitmap_test(map, sec) \
 	(((bitmap)[(sec) / 8] & (uint8_t)(1U << ((sec) % 8))) != 0)
 
+extern uint64_t nothfs_alloc_sector(void);
+extern void nothfs_free_sector(uint64_t sector);
+
 /*important pre-definitions*/
 struct vfs_file_t;
 struct vfs_node_t;
@@ -85,6 +88,7 @@ extern struct vfs_ops_t nothfs_ops;
 /*mount the block device*/
 extern int nothfs_mount(struct block_device *);
 
+/*test function*/
 extern void nothfs_test(void);
 
 extern int nothfs_readdir(struct vfs_node_t *);/*less*/

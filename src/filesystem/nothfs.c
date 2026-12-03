@@ -53,6 +53,18 @@ nothfs_mount(struct block_device *dev)
 	return 0;/*success*/
 }
 
+/*allocate one sector*/
+uint64_t
+nothfs_alloc_sector(void)
+{
+    /*number of sectors to check*/
+    uint64_t no_of_sectors = nothfs_root.dev->sector_count / 8;
+	for (uint64_t i = 32; i < no_of_sectors; ++i)
+	{
+        
+	}
+}
+
 void
 nothfs_test(void)
 {
