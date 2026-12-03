@@ -200,8 +200,7 @@ k_strtok(char *string, const char * delimiter)
 int
 kstrcpy(char *dest, const char *src)
 {
-   if (!src || !dest)
-        return 1;
+   if (!src || !dest) return 1;
 	int i = 0;
 	while (src[i])
 	{
@@ -216,8 +215,7 @@ kstrcpy(char *dest, const char *src)
 int
 kstrncpy(char *dest, const char *src, int n)
 {
-	if (!dest || !src)
-		return 1;
+	if (!dest || !src) return 1;
 	int i = 0;
 	for (i = 0; i < n; ++i)
 	{
@@ -225,6 +223,7 @@ kstrncpy(char *dest, const char *src, int n)
 			dest[i] = src[i];
 	}
 	dest[i] = '\0';
+    return 0;
 }
 
 void

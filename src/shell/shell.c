@@ -317,7 +317,7 @@ execute_command(int argc, char **argv)
 		/*for now mkfile only creates a file in the root directory*/
 		/*first let's find out if the file exists*/
 		struct vfs_node_t *found;
-		if ((found = vfs_root->lookup(vfs_root, filename)) != NULL){
+		if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
 			kp_log_var("(UTILS)mkfile: file exists\n", NOT_DONE);
 			return;
 		}
