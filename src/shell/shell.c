@@ -304,21 +304,21 @@ execute_command(int argc, char **argv)
 	} else if (strcmp(cmd, "mkfile") == 0) {
 		if (argc < 2)
 		{
-			kp_log_var("(UTILS)mkfile: needs a filename\n", NOT_DONE);
+			kp_log_var("(UTILS)mkfile: needs a filename.", NOT_DONE);
 			return;
 		}
 		char *filename = argv[1];
 		/*bounds check*/
 		if (strlen(filename) > NOTHFS_NAME_LEN)
 		{
-			kp_log_var("(UTILS)mkfile: filename too long\n", NOT_DONE);
+			kp_log_var("(UTILS)mkfile: filename too long.", NOT_DONE);
 			return;
 		}
 		/*for now mkfile only creates a file in the root directory*/
 		/*first let's find out if the file exists*/
 		struct vfs_node_t *found;
 		if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
-			kp_log_var("(UTILS)mkfile: file exists\n", NOT_DONE);
+			kp_log_var("(UTILS)mkfile: file exists.", NOT_DONE);
 			return;
 		}
 		/*what do i actually do? do i need a vfs_create first?*/
