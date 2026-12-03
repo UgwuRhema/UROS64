@@ -35,16 +35,11 @@ nothfs_mount(struct block_device *dev)
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
 	//let's save the amount of sectors
-    uint16_t disk_info[256];
-    /*clean*/ memset(disk_info, 0, sizeof(disk_info));
-    for (int i = 0; i < 256; ++i) /*get the 512 metadata*/
-        disk_info[i] = inw(ATA_PRIMARY_DATA);
     /*pull out the 28-bit total sectors from words 60 and 61*/
-	nothfs_root.total_sectors = ((uint32_t)disk_info[61] << 16) | disk_info[60];
     /*this allocate a bitmap for 20480 sectors*/
 	uint8_t *buf = (uint8_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
 	memset(buf, 0, dev->sector_size * sb.bitmap_sectors); /*clean*/
-	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, 5, buf) != 0)
+	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, sb.bitmap_sectors, buf) != 0)
 	{
 		kp_log_var("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
 				NOTHFS_DIR_SECTORS + sb.bitmap_start);
