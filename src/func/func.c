@@ -212,6 +212,21 @@ kstrcpy(char *dest, const char *src)
 	return i;
 }
 
+/*copy exactly n bytes of src into dest*/
+int
+kstrncpy(char *dest, const char *src, int n)
+{
+	if (!dest || !src)
+		return 1;
+	int i = 0;
+	for (i = 0; i < n; ++i)
+	{
+		if (src[i])		
+			dest[i] = src[i];
+	}
+	dest[i] = '\0';
+}
+
 void
 shutdown(void)
 {

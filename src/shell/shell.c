@@ -28,7 +28,7 @@ execute_command(int argc, char **argv)
         kprint(" Memory : memmap  smap_info  heap  vmm_test\n", GREEN);
         kprint("          tmp_alloc <bytes>  tmp_free <addr>\n", GREEN);
         kprint(" Storage: vols  mnt ata_read <lba>  ata_write <lba>  mkfs.nothfs <lba>\n", GREEN);
-        kprint(" Filesys: disk  dir finddir  dirent_test  nothfs_vfs_test\n", GREEN);
+        kprint(" Filesys: disk  dir mkfile finddir  dirent_test  nothfs_vfs_test\n", GREEN);
         kprint(" Debug  : info registers  trigger_pf_panic  trigger_dz_panic  trigger_uo_panic\n", GREEN);
         kprint(" Misc   : puts <text> cat <file>\n", GREEN);
     } else if (argc == 2 && 
@@ -282,6 +282,8 @@ execute_command(int argc, char **argv)
 			kprint("Invalid Response! \n", PURPLE);
 		}
 	} else if (strcmp(cmd, "dirent_test") == 0) {
+		/*this command is now useless and will soon become
+		 * deprecated*/
 		if (argc < 2) {
 			kprint("Usage: dirent_test <offset>\n", BLUE);
 			return;
@@ -299,6 +301,27 @@ execute_command(int argc, char **argv)
 		kprint(brand, GREEN); kprint("\n", WHITE);
 		kprint(" CPU Cores: ", WHITE); kprint_num((uint64_t)get_cpu_cores(), GREEN);
 		kprint("\n", WHITE);
+	} else if (strcmp(cmd, "mkfile") == 0) {
+		if (argc < 2)
+		{
+			kp_log_var("(UTILS)mkfile: needs a filename\n", NOT_DONE);
+			return;
+		}
+		char *filename = argv[1];
+		/*bounds check*/
+		if (strlen(filename) > NOTHFS_NAME_LEN)
+		{
+			kp_log_var("(UTILS)mkfile: filename too long\n", NOT_DONE);
+			return;
+		}
+		/*for now mkfile only creates a file in the root directory*/
+		/*first let's find out if the file exists*/
+		struct vfs_node_t *found;
+		if ((found = vfs_root->lookup(vfs_root, filename)) != NULL){
+			kp_log_var("(UTILS)mkfile: file exists\n", NOT_DONE);
+			return;
+		}
+		/*what do i actually do? do i need a vfs_create first?*/
 	} else if (strcmp(cmd, "finddir") == 0 || strcmp(cmd, "dir") == 0){
 	    /*okay let's carry out a normal test*/
         if (argc > 1 &&

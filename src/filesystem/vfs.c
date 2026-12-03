@@ -18,7 +18,7 @@ int vfs_init(void)
     return 0;
 }
 
-/*vfs_open: for now this only opens a name in the root directory*/
+/*open a vfs_file*/
 int
 vfs_open(const char *path, struct vfs_file_t *file)
 {
