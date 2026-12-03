@@ -96,22 +96,36 @@ nothfs_free_sector(uint64_t sector)
 {
     const struct nothfs_superblock *sb = &nothfs_root.superblock;
     uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
-    if (!nothfs_bitmap || !nothfs_root.dev) return;
-    /*if the bit is set...*/
-    if (nothfs_bitmap_test(nothfs_bitmap, sector))
-    {
-        /*clear it*/
-        nothfs_bitmap_clear(nothfs_bitmap, sector);
-        /*now let's write to the disk...*/
-        uint64_t byte_index = sector / 8;
-        uint64_t bitmap_sec_index = byte_index / ssize;
-        uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sec_index;
-        uint8_t *ram_addr = nothfs_bitmap + (bitmap_sec_index * ssize);
-        if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_addr) != 0)
-            return;
+    if (!nothfs_bitmap || !nothfs_root.dev)
         return;
+    /*sector is volume-relative: 0 is the superblock and anything
+     *past the volume or inside metadata was never ours to free*/
+    uint64_t capacity = (uint64_t)sb->bitmap_sectors * ssize * 8;
+    uint64_t total = sb->total_sectors;
+    if (total > capacity)
+        total = capacity;
+    if (sector == 0 || sector >= total)
+        return;
+    if (sector >= sb->bitmap_start &&
+        sector < sb->bitmap_start + sb->bitmap_sectors)
+        return;
+    if (sector >= sb->root_start &&
+        sector < sb->root_start + NOTHFS_DIR_SECTORS)
+        return;
+    if (!nothfs_bitmap_test(nothfs_bitmap, sector))
+        return;
+    /*clear it*/
+    nothfs_bitmap_clear(nothfs_bitmap, sector);
+    /*write back only the bitmap sector that holds this bit*/
+    uint64_t byte_index = sector / 8;
+    uint64_t bitmap_sec_index = byte_index / ssize;
+    uint64_t disk_lba = nothfs_root.volume_start_lba + sb->bitmap_start + bitmap_sec_index;
+    uint8_t *ram_addr = nothfs_bitmap + (bitmap_sec_index * ssize);
+    if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_addr) != 0)
+    {
+        /*keep RAM in sync with the disk if the write failed*/
+        nothfs_bitmap_set(nothfs_bitmap, sector);
     }
-    return;
 }
 
 void
