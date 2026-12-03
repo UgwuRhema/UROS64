@@ -196,15 +196,20 @@ k_strtok(char *string, const char * delimiter)
     return k_strtok_r(string, delimiter, &saveptr);
 }
 
+/*returns the number of bytes copied*/
 int
 kstrcpy(char *dest, const char *src)
 {
    if (!src || !dest)
         return 1;
-    int i = 0;
-    while (*src++)
-        dest[i++] = *(src - 1);
-    return 0;
+	int i = 0;
+	while (src[i])
+	{
+		dest[i] = src[i];
+		i++;
+	}
+	dest[i] = '\0';
+	return i;
 }
 
 void

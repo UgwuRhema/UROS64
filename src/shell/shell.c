@@ -9,8 +9,11 @@
 char cmd_buf[CMD_MAX_LEN] = {0};
 size_t cmd_idx = 0;
 
+#define CWD_MAX 256
+
 /*current working directory tracker*/
-static char cwd[256] = "/";
+//soon to come
+//static char cwd[CWD_MAX] = "/";
 
 void
 execute_command(int argc, char **argv)
