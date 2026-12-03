@@ -58,11 +58,19 @@ struct nothfs_mount_info_t {
 
 extern uint8_t *nothfs_bitmap;
 
-/*macro functions*/
-#define nothfs_bitmap_test(uint64_t sector)
+/*bitmap functions*/
+#define nothfs_bitmap_set(map, sec) \
+	do { \
+		(map)[(sec) / 8] |= (uint8_t)(1U << ((sec) % 8)); \
+	} while(0)
 
-#define nothfs_bitmap_set(uint64_t sector)
-#define nothfs_bitmap_clear(uint64_t sector)
+#define nothfs_bitmap_clear(map, sec) \
+	do { \
+		(map)[(sec) / 8] &= (uint8_t)~(1U << ((sec) % 8)); \
+	} while(0)
+
+#define nothfs_bitmap_test(map, sec) \
+	(((bitmap)[(sec) / 8] & (uint8_t)(1U << ((sec) % 8))) != 0)
 
 /*important pre-definitions*/
 struct vfs_file_t;
