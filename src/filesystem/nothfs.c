@@ -43,6 +43,7 @@ nothfs_mount(struct block_device *dev)
 	nothfs_root.total_sectors = ((uint32_t)disk_info[61] << 16) | disk_info[60];
     /*this allocate a bitmap for 20480 sectors*/
 	uint8_t *buf = (uint8_t *)kernel_heap_malloc(dev->sector_size * sb.bitmap_sectors);
+	memset(buf, 0, dev->sector_size * sb.bitmap_sectors); /*clean*/
 	if (dev->read(dev, NOTHFS_DIR_SECTORS + sb.bitmap_start, 5, buf) != 0)
 	{
 		kp_log_var("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
@@ -57,12 +58,32 @@ nothfs_mount(struct block_device *dev)
 uint64_t
 nothfs_alloc_sector(void)
 {
-    /*number of sectors to check*/
-    uint64_t no_of_sectors = nothfs_root.dev->sector_count / 8;
-	for (uint64_t i = 32; i < no_of_sectors; ++i)
-	{
-        
-	}
+    /*get the superblock*/
+    const struct nothfs_superblock *sb = &nothfs_root.superblock;
+    uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
+    /*bitmap holds one bit per volume LBA*/
+    uint64_t capacity = (uint64_t)sb->bitmap_sectors * ssize * 8;
+    uint64_t total = sb->total_sectors; /* volume realtive count */
+    if (total > capacity)
+        total = capacity;
+    for (uint64_t s = 1; s < total; ++s)
+    {
+        /*since sector 0 is the superblock, start at sector 1*/
+        /*skip bitmap sectors*/
+        if (s >= sb->bitmap_start && 
+            s < sb->bitmap_start + sb->bitmap_sectors)
+            continue;
+        /*skip the root directory's sectors*/
+        if (s >= sb->root_start &&
+            s < sb->root_start + NOTHFS_DIR_SECTORS)
+            continue;
+        if (!nothfs_bitmap_test(nothfs_bitmap, s))
+        {
+            nothfs_bitmap_set(nothfs_bitmap, s); /*mark used*/
+            return s; /*vol relative*/
+        }
+    }
+    return UINT64_MAX; /*full / error; 0 is reserved for the superblock*/
 }
 
 void
