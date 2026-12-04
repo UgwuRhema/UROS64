@@ -10,6 +10,7 @@ cp -> copy
 cp -r -> cpd(CopyDirectory)
 touch -> mkfile
 mkdir -> makedir
+rm -> remv
 find -> listtree
 tree -> tree
 rsync -> copytree(TempleOS Fork)
