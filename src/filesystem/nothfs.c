@@ -281,6 +281,10 @@ nothfs_readdir2(struct vfs_node_t *dir)
 			kprint(" - ", WHITE);
 			kprint_num(dirent[i].datetime,
 						WHITE);
+			/*let's add clus and the lba for the cluster*/
+			kprint(" - ", WHITE); kprint_num(dirent[i].clus, WHITE);
+			kprint(" - ", WHITE); kprint_num(nothfs_root.volume_start_lba + dirent[i].clus,
+					WHITE);
 			kprint("\n", WHITE);
 			file_count++;
 		}
@@ -294,6 +298,9 @@ nothfs_readdir2(struct vfs_node_t *dir)
 			kprint((char *)dirent[i].name, WHITE);
 			kprint(" - ", WHITE); kprint_num(dirent[i].size, WHITE);
 			kprint(" - ", WHITE); kprint_num((uint64_t)dirent[i].datetime, WHITE);
+			kprint(" - ", WHITE); kprint_num(dirent[i].clus, WHITE);
+			kprint(" - ", WHITE); kprint_num(nothfs_root.volume_start_lba + dirent[i].clus,
+					WHITE);
 			kprint("\n", WHITE);
             file_count++; /*haha i alos forgot to increment for files*/
 		} else {
