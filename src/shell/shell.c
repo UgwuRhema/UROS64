@@ -305,6 +305,7 @@ execute_command(int argc, char **argv)
 		if (argc < 2)
 		{
 			kp_log_var("(UTILS)mkfile: needs a filename.", NOT_DONE);
+			kprint("usage: mkfile <filename>\n", WHITE);
 			return;
 		}
 		char *filename = argv[1];
@@ -325,6 +326,36 @@ execute_command(int argc, char **argv)
 		if ((nn = vfs_create(vfs_root, filename, NOTHFS_ATTR_CONTIG))  == NULL)
 		{
 			kp_log_var("(UTILS)mkfile: failed to make %s", NOT_DONE, filename);
+			kernel_heap_free(found);
+			return;
+		}
+		/*what do i actually do? do i need a vfs_create first?*/
+		kernel_heap_free(nn);
+		kernel_heap_free(found);
+	} else if (strcmp(cmd, "makedir") == 0) {
+		if (argc < 2)
+		{
+			kp_log_var("(UTILS)mkfile: needs a directory name.", NOT_DONE);
+			kprint("usage: makedir <filename>\n", WHITE);
+			return;
+		}
+		char *filename = argv[1];
+		/*bounds check*/
+		if (strlen(filename) > NOTHFS_NAME_LEN)
+		{
+			kp_log_var("(UTILS)mkfile: filename too long.", NOT_DONE);
+			return;
+		}
+		struct vfs_node_t *found;
+		if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
+			kp_log_var("(UTILS)makedir: file exists.", NOT_DONE);
+			return;
+		}
+		struct vfs_node_t *nn;
+		if ((nn = vfs_create(vfs_root, filename, NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG))  == NULL)
+		{
+			kp_log_var("(UTILS)mkfile: failed to make %s", NOT_DONE, filename);
+			kernel_heap_free(found);
 			return;
 		}
 		/*what do i actually do? do i need a vfs_create first?*/
