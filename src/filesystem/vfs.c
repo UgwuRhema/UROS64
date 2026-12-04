@@ -64,6 +64,15 @@ vfs_open(const char *path, struct vfs_file_t *file)
 	return 0;
 }
 
+/*virtual filesystem create function to create a new file/dir*/
+struct vfs_node_t *
+vfs_create(struct vfs_node_t *parent,
+           const char *name,
+           uint16_t flags)
+{
+    return parent->ops->create(parent, name, flags);
+}
+
 /*returns bytes read, 0 at EOF, -1 on error*/
 int
 vfs_read(struct vfs_file_t *file, void *buffer, uint64_t size)
