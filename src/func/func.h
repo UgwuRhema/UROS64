@@ -43,6 +43,7 @@ extern void get_cpu_brand_string(char *);
 extern int get_cpu_cores();
 /*another string function*/
 extern int kstrcpy(char *, const char *);
+extern int kstrncpy(char *, const char *, int);
 
 extern void panic(void);
 

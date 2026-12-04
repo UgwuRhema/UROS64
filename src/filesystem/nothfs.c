@@ -393,6 +393,75 @@ fake_nothfs_dirent_test(int add)
 	}
 }
 
+struct vfs_node_t *
+nothfs_create(struct vfs_node_t *parent, const char *name, uint16_t flags)
+{
+	if (!name) return NULL;
+	struct nothfs_dirent_t *dirent;
+	uint64_t parent_start_clus = 0;
+	/*default*/
+	if (!parent) parent_start_clus = nothfs_root.superblock.root_start;
+	else parent_start_clus = (uint64_t)(uintptr_t)parent->fs_data;
+	uint32_t lba = nothfs_root.volume_start_lba + parent_start_clus;
+	/*we now need the buffer*/
+	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	if (!buffer) return NULL;
+	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
+	{
+		kernel_heap_free(buffer);
+		kp_log_var("Failed to read into buffer", NOT_DONE);
+		return NULL;
+	}
+	dirent = (struct nothfs_dirent_t *)buffer;
+	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
+	{
+		/*actually if a file is deleted, we can create new file there*/
+		/*if there is a file we skip*/
+		if (dirent[i].attr & NOTHFS_ATTR_CONTIG)
+			continue;
+		/*if there is a dircetory we skip*/
+		if (dirent[i].attr & NOTHFS_ATTR_DIR)
+			continue;
+		/*we only make when there is no file or it is deleted*/
+		if (dirent[i].attr == 0 || dirent[i].attr & NOTHFS_ATTR_DELETED)
+		{
+			/*we will now create the new nothfs_dirent here*/
+			/*first we need it's new clus, so...*/
+			uint64_t clus = nothfs_alloc_sector(); /*this scans the bitmap for a
+			free sector*/
+			if (clus == UINT64_MAX) /*if the disk is filled*/
+			{
+				kprint("DISK FULL, cannot create new file", PURPLE);
+				break;
+			}
+			/*now we have the new sector*/
+			dirent[i].attr = flags;
+			/*can't imagine i forgot the size*/
+			kstrncpy((char *)dirent[i].name, name, strlen(name)); /*i think we should
+			check the name length though*/
+			dirent[i].clus = clus;
+			dirent[i].size = 0;
+			dirent[i].datetime = 0; /*for now*/
+			/*how do we just write back to disk?*/
+			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
+				/*write the whole buffer back to disk right?*/
+				break;
+			/*now let's create the vfs_node_t*/
+			struct vfs_node_t *nn = kernel_heap_malloc(sizeof(*nn));
+			if (!nn) break;
+			nn->flags = (dirent[i].attr & NOTHFS_ATTR_DIR) ? VFS_DIR : VFS_FILE;
+			nn->size = dirent[i].size;
+			nn->ops = &nothfs_ops;
+			nn->fs_data = (void *)(uintptr_t)clus; /*let me just use the clus directly*/
+			kernel_heap_free(buffer);
+			return nn;
+		}
+		kp_log_var("Something went wrong in nothfs_create. ", NOT_DONE);
+	}
+	kernel_heap_free(buffer);
+	return NULL;
+}
+
 int
 nothfs_read(struct vfs_file_t *file, void *buffer, uint64_t size)
 {

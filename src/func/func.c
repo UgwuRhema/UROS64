@@ -222,6 +222,7 @@ kstrncpy(char *dest, const char *src, int n)
 		if (src[i])		
 			dest[i] = src[i];
 	}
+	/*okay it null terminates*/
 	dest[i] = '\0';
     return 0;
 }
