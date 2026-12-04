@@ -115,6 +115,60 @@ nothfs_alloc_sector(void)
     return UINT64_MAX; /*full / error; 0 is reserved for the superblock*/
 }
 
+/*we will now make a contiguos sector allocatation*/
+uint64_t
+nothfs_alloc_contiguous(uint64_t count)
+{
+    /*get the superblock*/
+    const struct nothfs_superblock *sb = &nothfs_root.superblock;
+    uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
+    if (!nothfs_bitmap || !nothfs_root.dev)
+        return UINT64_MAX;
+    /*bitmap holds one bit per volume LBA*/
+    uint64_t capacity = (uint64_t)sb->bitmap_sectors * ssize * 8;
+    uint64_t total = sb->total_sectors; /* volume realtive count */
+    if (total > capacity)
+        total = capacity;
+    for (uint64_t s = 1; s < total; ++s)
+    {
+       /*since sector 0 is the superblock, start at sector 1*/
+        /*skip bitmap sectors*/
+        if (s >= sb->bitmap_start && 
+            s < sb->bitmap_start + sb->bitmap_sectors)
+            continue;
+        /*skip the root directory's sectors*/
+        if (s >= sb->root_start &&
+            s < sb->root_start + NOTHFS_DIR_SECTORS)
+            continue;
+        int found = 1;
+        for (uint64_t i = 0; i < count; ++i)
+        {
+            if (nothfs_bitmap_test(nothfs_bitmap, s + 1))
+            {
+                found = 0;
+                break; /*found a used sector, break out and try the next 's'*/
+            }
+        }
+        /*if we found a contiguous run, mark them all used and write to the disk*/
+        if (found)
+        {
+            for (uint64_t i = 0; i < count; ++i)
+                nothfs_bitmap_set(nothfs_bitmap, s + i);
+            /*we need to write back the bitmap to the disk*/
+            uint64_t byte_index = s / 8;
+            uint64_t bitmap_sector_index = byte_index / ssize;
+            uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sector_index;
+            uint8_t *ram_address = nothfs_bitmap + (bitmap_sector_index * ssize);
+            if (nothfs_root.dev->write(nothfs_root.dev, disk_lba, 1, ram_address) != 0) {
+                nothfs_bitmap_clear(nothfs_bitmap, s);
+                return UINT64_MAX;
+            }
+            return s;
+        }
+    }
+    return UINT64_MAX;
+}
+
 void
 nothfs_free_sector(uint64_t sector)
 {
@@ -439,29 +493,27 @@ nothfs_create(struct vfs_node_t *parent, const char *name, uint16_t flags)
 			continue;/*just continue*/
 		/*we will now create the new nothfs_dirent here*/
 		/*first we need it's new clus, so...*/
-		uint64_t clus = nothfs_alloc_sector(); /*this scans the bitmap for a
+        /*if a directory we allocate 3 sectors otherwise just one*/
+        uint64_t num_sectors = (flags & NOTHFS_ATTR_DIR) ? NOTHFS_DIR_SECTORS : 1;
+		uint64_t clus = nothfs_alloc_contiguous(num_sectors); /*this scans the bitmap for a
 		free sector, it marks `clus` used before returning*/
-		if (flags & NOTHFS_ATTR_DIR)
-		{
-			/*if it's a directory, since our directory's can take 3 sectors
-			 * which 24 dirents(files or dirs), we need to allocate 3 clusters*/
-			nothfs_alloc_sector();
-			nothfs_alloc_sector();
-			/*clear/zero the sectors*/
-			uint8_t zero_buf[512];
-			memset(zero_buf, 0, 512);
-			nothfs_root.dev->write(nothfs_root.dev, 
-					nothfs_root.volume_start_lba + clus + 1, 1,
-					zero_buf);
-			nothfs_root.dev->write(nothfs_root.dev, 
-					nothfs_root.volume_start_lba + clus + 2, 1,
-					zero_buf);
-		}
 		if (clus == UINT64_MAX) /*if the disk is filled*/
 		{
 			kprint("DISK FULL, cannot create new file", PURPLE);
 			break;
 		}
+        if (flags & NOTHFS_ATTR_DIR)
+        {
+            /*now we can clear/clean/zero*/
+            uint8_t zero_buf[512];
+            memset(zero_buf, 0, 512);
+            for (int i = 1; i < NOTHFS_DIR_SECTORS; ++i)
+            {
+                nothfs_root.dev->write(nothfs_root.dev,
+                    nothfs_root.volume_start_lba + clus + i, 1,
+                                       zero_buf);
+            }
+        }
 		/*allocate the in-memory node BEFORE writing to disk so
 		 *we can roll back cleanly if it fails*/
 		struct vfs_node_t *nn = kernel_heap_malloc(sizeof(*nn));
