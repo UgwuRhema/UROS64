@@ -143,7 +143,7 @@ nothfs_alloc_contiguous(uint64_t count)
         int found = 1;
         for (uint64_t i = 0; i < count; ++i)
         {
-            if (nothfs_bitmap_test(nothfs_bitmap, s + 1))
+            if (nothfs_bitmap_test(nothfs_bitmap, s + i))
             {
                 found = 0;
                 break; /*found a used sector, break out and try the next 's'*/
