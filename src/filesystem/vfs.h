@@ -13,7 +13,7 @@ struct vfs_node_t;
 struct vfs_ops_t
 {
 	int (*read)(struct vfs_file_t *, void *, uint64_t); /*read data from a file*/
-	int (*create)(struct vfs_node_t *, const char *, uint16_t); /*create a file*/
+	struct vfs_node_t *(*create)(struct vfs_node_t *, const char *, uint16_t); /*create a file*/
 	/*find a file by name and return a new node if found*/
 	struct vfs_node_t *(*lookup)(struct vfs_node_t *, const char *);
 };
@@ -38,6 +38,8 @@ struct vfs_file_t
 extern struct vfs_node_t *vfs_root; /*does this really extern?*/
 extern int vfs_init(void);
 extern int vfs_open(const char *, struct vfs_file_t *);
+extern struct vfs_node_t * vfs_create(struct vfs_node_t *, const char *,
+                                      uint16_t);
 extern int vfs_read(struct vfs_file_t *, void *, uint64_t);
 extern void vfs_close(struct vfs_file_t *);
 

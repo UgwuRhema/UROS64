@@ -10,7 +10,8 @@
 struct nothfs_mount_info_t nothfs_root;
 struct vfs_ops_t nothfs_ops = {
 	.lookup = &nothfs_lookup,
-	.read = &nothfs_read
+	.read = &nothfs_read,
+    .create = &nothfs_create,
 };
 
 _Static_assert(sizeof(struct nothfs_superblock) <= 512,
