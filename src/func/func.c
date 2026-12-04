@@ -211,19 +211,20 @@ kstrcpy(char *dest, const char *src)
 	return i;
 }
 
-/*copy exactly n bytes of src into dest*/
+/*normal strncpy*/
 int
 kstrncpy(char *dest, const char *src, int n)
 {
 	if (!dest || !src) return 1;
+	if (n <= 0) return 1;      /*nothing we can do, and don't touch dest*/
 	int i = 0;
-	for (i = 0; i < n; ++i)
+	/*copy at most n-1 bytes, stop at end of src, leave room for '\0'*/
+	while (i < n - 1 && src[i])
 	{
-		if (src[i])		
-			dest[i] = src[i];
+		dest[i] = src[i];
+		++i;
 	}
-	/*okay it null terminates*/
-	dest[i] = '\0';
+	dest[i] = '\0';            /*always terminate; never writes dest[n]*/
     return 0;
 }
 
