@@ -6,7 +6,9 @@ main(int argc, char *argv[])
 {
 	char *path = "docs/doc_file.txt";
 	char *res;
+	char *r2;
+	r2 = strchr(path, '/');
 	res = strrchr(path, '/');
 	const char *filename = (res) ? res + 1 : path;
-	printf("%s\n", filename);
+	printf("%s and %s\n", r2, filename);
 }
