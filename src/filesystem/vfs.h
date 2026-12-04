@@ -37,6 +37,7 @@ struct vfs_file_t
 /*important externs*/
 extern struct vfs_node_t *vfs_root; /*does this really extern?*/
 extern int vfs_init(void);
+extern struct vfs_node_t *vfs_create_path(const char *, uint16_t);
 extern int vfs_open(const char *, struct vfs_file_t *);
 extern struct vfs_node_t * vfs_create(struct vfs_node_t *, const char *,
                                       uint16_t);

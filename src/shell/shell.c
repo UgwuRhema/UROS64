@@ -28,7 +28,7 @@ execute_command(int argc, char **argv)
         kprint(" Memory : memmap  smap_info  heap  vmm_test\n", GREEN);
         kprint("          tmp_alloc <bytes>  tmp_free <addr>\n", GREEN);
         kprint(" Storage: vols  mnt ata_read <lba>  ata_write <lba>  mkfs.nothfs <lba>\n", GREEN);
-        kprint(" Filesys: disk  dir mkfile finddir  dirent_test  nothfs_vfs_test\n", GREEN);
+        kprint(" Filesys: disk  dir mkfile makedir finddir  dirent_test  nothfs_vfs_test\n", GREEN);
         kprint(" Debug  : info registers  trigger_pf_panic  trigger_dz_panic  trigger_uo_panic\n", GREEN);
         kprint(" Misc   : puts <text> cat <file>\n", GREEN);
     } else if (argc == 2 && 

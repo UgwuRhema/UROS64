@@ -18,6 +18,12 @@ int vfs_init(void)
     return 0;
 }
 
+struct vfs_node_t *
+vfs_create_path(const char *path, uint16_t flags)
+{
+
+}
+
 /*open a vfs_file*/
 int
 vfs_open(const char *path, struct vfs_file_t *file)
