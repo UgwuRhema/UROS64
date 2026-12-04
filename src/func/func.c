@@ -327,3 +327,18 @@ panic(void)
 	while (1)
 		__asm__ volatile ("hlt");
 }
+
+/*simple k_strrchr*/
+char *
+k_strrchr(const char *p, int ch)
+{
+	char *save = NULL;
+	while (*p)
+	{
+		if (*p == (char)ch)
+			save = (char *)p;
+		if (!*p)
+			return save;
+	}
+	/*not reached*/
+}

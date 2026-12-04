@@ -13,3 +13,4 @@ boot/new_increased_page_style
 scripts/mkfs.nothfs
 res/gristle
 *swp*
+tests/strrchr
