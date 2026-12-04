@@ -399,6 +399,22 @@ execute_command(int argc, char **argv)
             }
             return;
         }
+    } else if (strcmp(cmd, "creat_test") == 0) {
+        /*so we will create a new file in the root directory*/
+        char *fname;
+        if (argc > 1)
+            fname = argv[1];
+        else
+            fname = "def.txt"; /*default filename*/
+        struct vfs_node_t *node = nothfs_create(vfs_root, fname, NOTHFS_ATTR_CONTIG);
+        if (!node)
+        {
+            /*now we can use our variadic function*/
+            kp_log_var("Couldn't create file %s", NOT_DONE, fname);
+            return;
+        }
+        /*we free*/
+        kernel_heap_free(node);
     } else if (strcmp(cmd, "cat") == 0) {
 		if (argc < 2) {
 			kprint("Usage: cat <file>\n", BLUE);
