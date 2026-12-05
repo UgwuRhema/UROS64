@@ -341,4 +341,5 @@ k_strrchr(const char *p, int ch)
 			return save;
 	}
 	/*not reached*/
+	return NULL;
 }

@@ -35,7 +35,8 @@ vfs_create_path(const char *path, uint16_t flags)
     /*else it did have a slash*/
     /*the actual filename*/
     size_t dir_name_len = (size_t)(file - path);
-    char dir[dir_name_len + 1]; /*plus the null terminator*/
+    char *dir = (char *)kernel_heap_malloc(dir_name_len + 1);
+    if (!dir) return NULL;
     memcpy(dir, path, dir_name_len); /*copy only dir_name_len bytes*/
     /*null terminate*/
     dir[dir_name_len] = '\0';
@@ -43,10 +44,18 @@ vfs_create_path(const char *path, uint16_t flags)
     char *tmp_filename = file + 1;
     /*so now we open*/
     struct vfs_file_t parent_file;
-    if (vfs_open(dir, &parent_file) != 0)
+    if (vfs_open(dir, &parent_file) != 0) {
+        kernel_heap_free(dir);
         return NULL;
+    }
+
+    kernel_heap_free(dir);
+
     struct vfs_node_t *new_node = vfs_create(parent_file.node, tmp_filename, flags);
-    if (!new_node) return NULL;
+    if (!new_node) {
+        vfs_close(&parent_file);
+        return NULL;
+    }
     /*close the file*/
     vfs_close(&parent_file);
     return new_node;
