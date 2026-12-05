@@ -333,13 +333,13 @@ char *
 k_strrchr(const char *p, int ch)
 {
 	char *save = NULL;
-	while (*p)
+	for (; *p; p++)/*advance p; stop at the NUL terminator*/
 	{
 		if (*p == (char)ch)
 			save = (char *)p;
-		if (!*p)
-			return save;
 	}
-	/*not reached*/
-	return NULL;
+	/*return if the character is the null terminator*/
+	if ((char)ch == '\0')
+		return (char *)p;
+	return save;/*NULL if no match*/
 }

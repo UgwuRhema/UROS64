@@ -323,13 +323,13 @@ execute_command(int argc, char **argv)
 			kernel_heap_free(found);
 			return;
 		}
-		struct vfs_node_t *nn;
-		if ((nn = vfs_create(vfs_root, filename, NOTHFS_ATTR_CONTIG))  == NULL)
-		{
-			kp_log_var("(UTILS)mkfile: failed to make %s", NOT_DONE, filename);
-			kernel_heap_free(found);
-			return;
-		}
+        struct vfs_node_t *nn = vfs_create_path(filename, NOTHFS_ATTR_CONTIG);
+        if (!nn)
+        {
+            kp_log_var("(UTILS)mkfile: failed to make %s", NOT_DONE, filename);
+            kernel_heap_free(found);
+            return;
+        }
 		/*what do i actually do? do i need a vfs_create first?*/
 		kernel_heap_free(nn);
 		kernel_heap_free(found);
@@ -353,14 +353,13 @@ execute_command(int argc, char **argv)
 			kernel_heap_free(found);
 			return;
 		}
-		struct vfs_node_t *nn;
-		if ((nn = vfs_create(vfs_root, filename, NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG))  == NULL)
-		{
-			kp_log_var("(UTILS)makedir: failed to make %s", NOT_DONE, filename);
-			kernel_heap_free(found);
-			return;
-		}
-		/*what do i actually do? do i need a vfs_create first?*/
+        struct vfs_node_t *nn = vfs_create_path(filename, NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG);
+        if (!nn)
+        {
+            kp_log_var("(UTILS)makedir: failed to make %s", NOT_DONE, filename);
+            kernel_heap_free(found);
+            return;
+        }
 		kernel_heap_free(nn);
 		kernel_heap_free(found);
 	} else if (strcmp(cmd, "finddir") == 0 || strcmp(cmd, "dir") == 0){
