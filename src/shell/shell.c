@@ -448,7 +448,9 @@ execute_command(int argc, char **argv)
 		}
 		/*we need like a function to remove so we don't have to perform complex
 		 * operations in a shell*/
-		//vfs_delete(); -> nothfs_delete();
+		/*let's just call it directly for now*/
+		char *filename = argv[1];
+		(void)nothfs_delete(vfs_root, filename);
 	} else if (strcmp(cmd, "creat_test") == 0) {
         /*so we will create a new file in the root directory*/
         char *fname;
