@@ -95,6 +95,8 @@ extern int nothfs_readdir2(struct vfs_node_t *);/*more verbose*/
 
 /*it's about time we create the nothfs_create*/
 extern struct vfs_node_t *nothfs_create(struct vfs_node_t *, const char *, uint16_t);
+/*for remv*/
+extern int nothfs_delete(struct vfs_node_t *, const char *);
 
 extern void fake_nothfs_dirent_test(int);/*test*/
 extern int nothfs_read(struct vfs_file_t *, void *, uint64_t);

@@ -551,6 +551,58 @@ nothfs_create(struct vfs_node_t *parent, const char *name, uint16_t flags)
 	return NULL;
 }
 
+/*delete nothfs_dirents, non-zero on error*/
+int
+nothfs_delete(struct vfs_node_t *dir, const char *file_name)
+{
+	if (!file_name) return 1;
+	struct nothfs_dirent_t *dirent;
+	uint64_t parent_start_clus = 0;
+	if (!dir) parent_start_clus = nothfs_root.superblock.root_start;
+	else parent_start_clus = (uint64_t)(uintptr_t)dir->fs_data;
+	/*uint64_t, matching blockdev; don't truncate to 32 bits*/
+	uint64_t lba = nothfs_root.volume_start_lba + parent_start_clus;
+	/*we now need the buffer*/
+	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	if (!buffer) return 1;
+	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
+	{
+		kernel_heap_free(buffer);
+		kp_log_var("Failed to read into buffer", NOT_DONE);
+		return 1;
+	}
+	dirent = (struct nothfs_dirent_t *)buffer;
+	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
+	{
+		/*attr 0 is a free slot, not end of directory*/
+		if (dirent[i].attr == 0)
+			continue; /*yes skip*/
+		if (dirent[i].attr & NOTHFS_ATTR_DELETED)
+			continue; /*yeah*/
+		/*match name*/
+        if(strncmp((char *)dirent[i].name, file_name, NOTHFS_NAME_LEN) == 0)
+        {
+            /*now we delete*/
+			/*set it's attribute to deleted*/
+			dirent[i].attr = NOTHFS_ATTR_DELETED;
+			dirent[i].clus = 0;
+			/*zero the name*/
+			memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
+			dirent[i].size = 0;
+			dirent[i].datetime = 0;
+			/*that is all, now we write back to disk*/
+			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
+			{
+				kp_log_var("Something went wrong in nothfs_delete", NOT_DONE);
+				return 1;
+			}
+			return 0; /*success, right? hope it doesn't ovewrite other files?*/
+		}
+	}
+	kernel_heap_free(buffer);
+	return 1;
+}
+
 int
 nothfs_read(struct vfs_file_t *file, void *buffer, uint64_t size)
 {

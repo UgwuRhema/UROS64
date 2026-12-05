@@ -439,7 +439,17 @@ execute_command(int argc, char **argv)
             }
             return;
         }
-    } else if (strcmp(cmd, "creat_test") == 0) {
+    } else if (strcmp(cmd, "remv") == 0) {
+		if (argc < 2)
+		{
+			kp_log_var("(UTILS)remv: needs a filename", NOT_DONE);
+			kprint("usage: remv <filename>\n", WHITE);
+			return;
+		}
+		/*we need like a function to remove so we don't have to perform complex
+		 * operations in a shell*/
+		//vfs_delete(); -> nothfs_delete();
+	} else if (strcmp(cmd, "creat_test") == 0) {
         /*so we will create a new file in the root directory*/
         char *fname;
         if (argc > 1)
