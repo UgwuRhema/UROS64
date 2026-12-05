@@ -21,7 +21,35 @@ int vfs_init(void)
 struct vfs_node_t *
 vfs_create_path(const char *path, uint16_t flags)
 {
-
+    char *file;
+    file = k_strrchr(path, '/');
+    if (file == NULL)
+    {
+        /*if there is no slash*/
+        /*the parent is the cwd but it's the root for now*/
+        struct vfs_node_t *no_slash_node = vfs_create(vfs_root,
+                           path, flags);
+        if (!no_slash_node) return NULL;
+        return no_slash_node;
+    }
+    /*else it did have a slash*/
+    /*the actual filename*/
+    size_t dir_name_len = (size_t)(file - path);
+    char dir[dir_name_len + 1]; /*plus the null terminator*/
+    memcpy(dir, path, dir_name_len); /*copy only dir_name_len bytes*/
+    /*null terminate*/
+    dir[dir_name_len] = '\0';
+    /*to get the filename is just easy*/
+    char *tmp_filename = file + 1;
+    /*so now we open*/
+    struct vfs_file_t parent_file;
+    if (vfs_open(dir, &parent_file) != 0)
+        return NULL;
+    struct vfs_node_t *new_node = vfs_create(parent_file.node, tmp_filename, flags);
+    if (!new_node) return NULL;
+    /*close the file*/
+    vfs_close(&parent_file);
+    return new_node;
 }
 
 /*open a vfs_file*/
