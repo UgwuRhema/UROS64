@@ -585,6 +585,10 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
             /*now we delete*/
 			/*set it's attribute to deleted*/
 			dirent[i].attr = NOTHFS_ATTR_DELETED;
+			/*before clearing it's clus, we should deallocate it, or hold
+			 * on maybe we should just make files to be able to be recovered somehow
+			 * anyways let's deallocate first*/
+			nothfs_free_sector(dirent[i].clus);
 			dirent[i].clus = 0;
 			/*zero the name*/
 			memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
