@@ -588,7 +588,8 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
 			/*before clearing it's clus, we should deallocate it, or hold
 			 * on maybe we should just make files to be able to be recovered somehow
 			 * anyways let's deallocate first*/
-			nothfs_free_sector(dirent[i].clus);
+			/*saving the cluster*/
+			int some_clus = dirent[i].clus;
 			dirent[i].clus = 0;
 			/*zero the name*/
 			memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
@@ -598,8 +599,10 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
 			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 			{
 				kp_log_var("Something went wrong in nothfs_delete", NOT_DONE);
+				kernel_heap_free(buffer);
 				return 1;
 			}
+			nothfs_free_sector(some_clus);
 			return 0; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
