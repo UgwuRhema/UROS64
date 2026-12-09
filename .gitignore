@@ -14,3 +14,4 @@ scripts/mkfs.nothfs
 res/gristle
 *swp*
 tests/strrchr
+vi

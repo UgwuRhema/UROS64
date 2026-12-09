@@ -606,6 +606,7 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
 			return 0; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
+	/*means we didn't find the file*/	
 	kernel_heap_free(buffer);
 	return 1;
 }
