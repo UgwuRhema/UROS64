@@ -460,7 +460,7 @@ execute_command(int argc, char **argv)
 		char *filename = argv[1];
 		if (nothfs_delete(vfs_root, filename) != 0)
 		{
-			kp_log_var("(UTILS)remv: failed to delete %s, does not exist", NOT_DONE. filename);
+			kp_log_var("(UTILS)remv: failed to delete %s, does not exist", NOT_DONE, filename);
 			return;
 		}
 	} else if (strcmp(cmd, "creat_test") == 0) {
