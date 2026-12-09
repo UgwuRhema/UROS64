@@ -344,28 +344,32 @@ execute_command(int argc, char **argv)
 			kprint("usage: makedir <filename>\n", WHITE);
 			return;
 		}
-		char *filename = argv[1];
-		/*bounds check*/
-		if (strlen(filename) > NOTHFS_NAME_LEN)
+		for (int i = 1; i < argc; ++i)
 		{
-			kp_log_var("(UTILS)makedir: filename too long.", NOT_DONE);
-			return;
-		}
-		struct vfs_node_t *found;
-		if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
-			kp_log_var("(UTILS)makedir: file exists.", NOT_DONE);
+			char *filename = argv[i];
+			if (!filename) return; /*not possible though*/
+			/*bounds check*/
+			if (strlen(filename) > NOTHFS_NAME_LEN)
+			{
+				kp_log_var("(UTILS)makedir: filename too long.", NOT_DONE);
+				return;
+			}
+			struct vfs_node_t *found;
+			if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
+				kp_log_var("(UTILS)makedir: file exists.", NOT_DONE);
+				kernel_heap_free(found);
+				return;
+			}
+	        struct vfs_node_t *nn = vfs_create_path(filename, NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG);
+	        if (!nn)
+	        {
+	            kp_log_var("(UTILS)makedir: failed to make %s", NOT_DONE, filename);
+	            kernel_heap_free(found);
+	            return;
+	        }
+			kernel_heap_free(nn);
 			kernel_heap_free(found);
-			return;
 		}
-        struct vfs_node_t *nn = vfs_create_path(filename, NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG);
-        if (!nn)
-        {
-            kp_log_var("(UTILS)makedir: failed to make %s", NOT_DONE, filename);
-            kernel_heap_free(found);
-            return;
-        }
-		kernel_heap_free(nn);
-		kernel_heap_free(found);
 	} else if (strcmp(cmd, "finddir") == 0 || strcmp(cmd, "dir") == 0){
 	    /*okay let's carry out a normal test*/
         if (argc > 1 &&
