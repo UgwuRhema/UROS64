@@ -599,7 +599,8 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
 			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 			{
 				kp_log_var("Something went wrong in nothfs_delete", NOT_DONE);
-				kernel_heap_free(buffer);
+			        /*we leave the cluster allocated right, if we just return immediatel on failure*/	
+                                kernel_heap_free(buffer);
 				return 1;
 			}
 			nothfs_free_sector(some_clus);

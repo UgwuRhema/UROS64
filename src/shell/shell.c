@@ -216,18 +216,22 @@ execute_command(int argc, char **argv)
 			return;
 		}
 		uint32_t lba = (uint32_t)string_to_int(argv[1]);
-		struct nothfs_superblock sb;
-		memset(&sb, 0, sizeof(sb));
-		memcpy(sb.signature, "NOTHFS", 6);/*label signature*/
-		sb.version = 1;
-		sb.sector_size = 512;
-		sb.total_sectors = (10 * 1024 * 1024 / 512) - lba;
-		sb.bitmap_start = 1;
-		sb.bitmap_sectors = 5;
-		sb.root_start = 1 + sb.bitmap_sectors;
-		sb.unique_id = 0xdeadbeef;
+		uint8_t *buffer = kernel_heap_malloc(NOTHFS_SECTOR_SIZE); /*allocate one sector*/
+		if (!buffer) return;
+		/*clean the entire sector*/
+		memset(buffer, 0, NOTHFS_SECTOR_SIZE);
+		struct nothfs_superblock *sb;
+		sb = (struct nothfs_superblock *)buffer;
+		memcpy(sb->signature, "NOTHFS", 6);/*label signature*/
+		sb->version = 1;
+		sb->sector_size = 512;
+		sb->total_sectors = (10 * 1024 * 1024 / 512) - lba;
+		sb->bitmap_start = 1;
+		sb->bitmap_sectors = 5;
+		sb->root_start = 1 + sb->bitmap_sectors;
+		sb->unique_id = 0xdeadbeef;
 		/*now we call ata_write_sector*/
-		int write = ata_write_sector(lba, (uint8_t *)&sb);
+		int write = ata_write_sector(lba, buffer);
 		if (write < 0)
 			kp_log_var("(DRV)ATA PIO Driver LBA Sector write fail. ", NOT_DONE);
 		else if (write > 0)
