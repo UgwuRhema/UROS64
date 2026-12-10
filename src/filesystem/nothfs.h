@@ -98,6 +98,9 @@ extern struct vfs_node_t *nothfs_create(struct vfs_node_t *, const char *, uint1
 /*for remv*/
 extern int nothfs_delete(struct vfs_node_t *, const char *);
 
+/*add a size field for safety, yes*/
+extern int nothfs_write(struct vfs_file_t *, void *, uint64_t);
+
 extern void fake_nothfs_dirent_test(int);/*test*/
 extern int nothfs_read(struct vfs_file_t *, void *, uint64_t);
 extern struct vfs_node_t *nothfs_lookup(struct vfs_node_t *, const char *);

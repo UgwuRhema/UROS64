@@ -74,6 +74,39 @@ nothfs_mount(struct block_device *dev)
 	return 0;/*success*/
 }
 
+/*return non-zero on error*/
+/*writes only one sector*/
+int
+nothfs_write(struct vfs_file_t *file, void *buffer, uint64_t size)
+{
+	/*just a dummy write function , will implement further on this*/
+	if (!file || !buffer) return 1;
+	/*first we should check the blockdevice*/
+	if (!nothfs_root.dev) return -1; /*-1 one for failed block device*/ 
+	/*we should get the cluster*/
+	uint64_t clus = (uint64_t)(uintptr_t)file->node->fs_data;
+	uint64_t lba = nothfs_root.volume_start_lba + clus; /*get the file's data cluster LBA*/
+	uint32_t sec_size = nothfs_root.superblock.sector_size;
+	if (sec_size == 0)
+		sec_size = NOTHFS_SECTOR_SIZE;
+	if (size > sec_size)
+	{
+		kp_log_var("too large text, can only write %d bytes", NOT_DONE, sec_size);
+		return 1;
+	}
+	uint8_t text[size];
+	memcpy((void *)text, buffer, size); /*copy only size bytes*/
+	/*write only one sector*/
+	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
+	{
+		kp_log_var("nothfs_write: couldn't write to file", NOT_DONE);
+		kernel_heap_free(text);
+		return 1;
+	}
+	kernel_heap_free(text);
+	return size; /*return accurately the number of bytes written*/
+}
+
 /*allocate one sector*/
 uint64_t
 nothfs_alloc_sector(void)
