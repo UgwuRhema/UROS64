@@ -506,7 +506,8 @@ execute_command(int argc, char **argv)
 				return;
 			}
 			/*this is the function we will create*/
-			//nothfs_write(file.node, text);
+			nothfs_write(&file, text, strlen(text)); /*i know, the write command can only write 256 bytes
+			but the nothfs_write function write more than that*/
 			vfs_close(&file); /*close file after writing to it*/
 		}
 	} else if (strcmp(cmd, "creat_test") == 0) {

@@ -94,7 +94,7 @@ nothfs_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kp_log_var("too large text, can only write %d bytes", NOT_DONE, sec_size);
 		return 1;
 	}
-	uint8_t text[size];
+	uint8_t *text = kernel_heap_malloc(size);
 	memcpy((void *)text, buffer, size); /*copy only size bytes*/
 	/*write only one sector*/
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
@@ -103,6 +103,7 @@ nothfs_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		return 1;
 	}
+	/*error cause text was never allocated, it was on the stack*/
 	kernel_heap_free(text);
 	return size; /*return accurately the number of bytes written*/
 }
