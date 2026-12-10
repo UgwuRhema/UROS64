@@ -482,13 +482,13 @@ execute_command(int argc, char **argv)
 			return;
 		}
 		char *res = k_strtok(string, "\"");
-		while (string)
+		while (res)
 		{
 			if (strlen(res) >= 256) {
 				kprint("write: text too long, max 256 characters\n", PURPLE);
 				return;
 			}
-			//strcat(text, res); /*append*/
+			strcat(text, res); /*append*/
 			res = k_strtok(NULL, "\"");
 		}
 		kprint(text, WHITE); kprint("\n", WHITE);
