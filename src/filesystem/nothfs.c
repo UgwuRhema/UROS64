@@ -12,6 +12,7 @@ struct vfs_ops_t nothfs_ops = {
 	.lookup = &nothfs_lookup,
 	.read = &nothfs_read,
     .create = &nothfs_create,
+	.delete = &nothfs_delete,
 };
 
 _Static_assert(sizeof(struct nothfs_superblock) <= 512,
@@ -582,20 +583,21 @@ nothfs_delete(struct vfs_node_t *dir, const char *file_name)
 		/*match name*/
         if(strncmp((char *)dirent[i].name, file_name, NOTHFS_NAME_LEN) == 0)
         {
-            if (dirent[i].attr & NOTHFS_ATTR_DIR)
-			{
-				/*we want to get the vfs_node, before deleting the directory so we can go to*/
-				uint8_t a_buffer[NOTHFS_DIR_SECTORS];
-				memset(a_buffer, 0, sizeof(a_buffer));
-				uint64_t lba2 = nothfs_root.volume_start_lba + dirent[i].clus;
-				if (nothfs_root.dev->write(nothfs_root.dev, lba2, NOTHFS_DIR_SECTORS, a_buffer) != 0)
-				{
-					kp_log_var("nothfs_delete: couldn't delete contents of %s", NOT_DONE, 
-							(char *)dirent[i].name);
-					kernel_heap_free(buffer);
-					return 1;
-				}
-			}
+			//this is rubbish
+            //if (dirent[i].attr & NOTHFS_ATTR_DIR)
+			//{
+			//	/*we want to get the vfs_node, before deleting the directory so we can go to*/
+			//	uint8_t a_buffer[NOTHFS_DIR_SECTORS];
+			//	memset(a_buffer, 0, sizeof(a_buffer));
+			//	uint64_t lba2 = nothfs_root.volume_start_lba + dirent[i].clus;
+			//	if (nothfs_root.dev->write(nothfs_root.dev, lba2, NOTHFS_DIR_SECTORS, a_buffer) != 0)
+			//	{
+			//		kp_log_var("nothfs_delete: couldn't delete contents of %s", NOT_DONE, 
+			//				(char *)dirent[i].name);
+			//		kernel_heap_free(buffer);
+			//		return 1;
+			//	}
+			//}
 			/*now we delete if for a normal file*/
 			/*set it's attribute to deleted*/
 			dirent[i].attr = NOTHFS_ATTR_DELETED;
