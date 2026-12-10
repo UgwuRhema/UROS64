@@ -103,6 +103,7 @@ nothfs_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		return 1;
 	}
+	file->node->size = size;
 	/*error cause text was never allocated, it was on the stack*/
 	kernel_heap_free(text);
 	return size; /*return accurately the number of bytes written*/
