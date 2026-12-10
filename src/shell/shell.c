@@ -476,16 +476,22 @@ execute_command(int argc, char **argv)
 		}
 		/*if no second argument was parsed, just write to our vga!*/
 		char *string = argv[1]; /*we want to remove quotes from the string, if it has*/
-		if (k_strstr(string, "\"") != NULL)
-		{
-			char *res = strtok(string, "\"");
-			char text[256] = ""; /*maximum number of text*/
-			while (string)
-			{
-				
-				res = strtok(NULL, "\"");
-			}
+		char text[256] = ""; /*text buffer*/
+		if (k_strstr(string, "\"") == NULL) {
+			kp_log_var("(UTILS)write: format -> write \"%s\" ...", NOT_DONE, string);
+			return;
 		}
+		char *res = k_strtok(string, "\"");
+		while (string)
+		{
+			if (strlen(res) >= 256) {
+				kprint("write: text too long, max 256 characters\n", PURPLE);
+				return;
+			}
+			strcat(text, res); /*append*/
+			res = k_strtok(NULL, "\"");
+		}
+		kprint(text, WHITE); kprint("\n", WHITE);
 	} else if (strcmp(cmd, "creat_test") == 0) {
         /*so we will create a new file in the root directory*/
         char *fname;
