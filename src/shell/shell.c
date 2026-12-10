@@ -467,6 +467,25 @@ execute_command(int argc, char **argv)
 			kp_log_var("(UTILS)remv: failed to delete %s, does not exist", NOT_DONE, filename);
 			return;
 		}
+	} else if (strcmp(cmd, "write") == 0) {
+		if (argc < 2)
+		{
+			kp_log_var("(UTILS)write: needs a string argument", NOT_DONE);
+			kprint("usage: write <text> (optional)<file>\n", WHITE);
+			return;
+		}
+		/*if no second argument was parsed, just write to our vga!*/
+		char *string = argv[1]; /*we want to remove quotes from the string, if it has*/
+		if (k_strstr(string, "\"") != NULL)
+		{
+			char *res = strtok(string, "\"");
+			char text[256] = ""; /*maximum number of text*/
+			while (string)
+			{
+				
+				res = strtok(NULL, "\"");
+			}
+		}
 	} else if (strcmp(cmd, "creat_test") == 0) {
         /*so we will create a new file in the root directory*/
         char *fname;
