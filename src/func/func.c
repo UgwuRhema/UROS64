@@ -81,6 +81,16 @@ strcmp(const char *str1, const char *str2)
 	return *(const unsigned char *)str1 - *(const unsigned char *)str2;
 }
 
+char *
+strcat (char *dest, const char *src)
+{
+	char *p = dest;
+	while (*p)
+		p++;
+	while ((*p++ = *src++) != '\0');
+	return dest;	
+}
+
 int
 strncmp(const char *s1, const char *s2, size_t n)
 {

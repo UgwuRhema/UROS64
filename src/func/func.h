@@ -30,6 +30,7 @@ extern u64 rdmsr(u32);
 /*string functions*/
 extern int strcmp(const char *, const char *);
 
+extern char *strcat(char *, const char *);
 
 /*get string length*/
 extern size_t strlen(const char *);
