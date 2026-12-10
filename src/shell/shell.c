@@ -491,7 +491,24 @@ execute_command(int argc, char **argv)
 			strcat(text, res); /*append*/
 			res = k_strtok(NULL, "\"");
 		}
-		kprint(text, WHITE); kprint("\n", WHITE);
+		if (argc < 2) /*if only one arg was given*/
+		{
+			/*we print to VGA*/
+			kprint(text, WHITE);
+			kprint("\n", WHITE);
+		} else {
+			//else a file was given
+			char *path = argv[2];
+			struct vfs_file_t file;
+			if (vfs_open(path, &file) != 0)
+			{
+				kp_log_var("(UTILS)write: couldn't open file %s", NOT_DONE, path);
+				return;
+			}
+			/*this is the function we will create*/
+			//nothfs_write(file.node, text);
+			vfs_close(&file); /*close file after writing to it*/
+		}
 	} else if (strcmp(cmd, "creat_test") == 0) {
         /*so we will create a new file in the root directory*/
         char *fname;
