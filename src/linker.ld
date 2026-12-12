@@ -1,6 +1,6 @@
 SECTIONS
 {
-    . = 0x10000;
+	. = 0x10000;
 
 	__kernel_start = .;
 

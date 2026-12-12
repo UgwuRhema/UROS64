@@ -2,6 +2,7 @@
 # figure out the building yourself
 AS := /usr/bin/nasm
 ASF := -f bin
+#at least
 #one commit
 ASF2 := -f elf64
 CC := /usr/bin/cc
