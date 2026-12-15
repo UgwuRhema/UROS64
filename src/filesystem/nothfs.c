@@ -587,6 +587,8 @@ nothfs_create(struct vfs_node_t *parent, const char *name, uint16_t flags)
 	return NULL;
 }
 
+/*there are bugs I have to fix here *
+* and also in nothfs_write*/
 /*delete nothfs_dirents, non-zero on error*/
 int
 nothfs_delete(struct vfs_node_t *dir, const char *file_name)
