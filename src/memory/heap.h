@@ -16,7 +16,7 @@ struct header_t
 
 /*initializes the kernel heap*/
 extern void kheap_init(uint64_t);
-/*kernel heap allocatpor*/
+/*kernel heap allocator*/
 extern void *kernel_heap_malloc(uint64_t);
 /*kernel heap deallocator*/
 extern void kernel_heap_free(void *);
