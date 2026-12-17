@@ -36,13 +36,41 @@ struct __attribute__((packed)) IDTR
 /* the frame containing the values and registers the CPU pushes onto the stack */
 struct __attribute__((packed)) interrupt_frame
 {
-    uint64_t error_code; /* error code */
+	/*GPRs*/
+	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
+	uint64_t rbp, rdi, rsi, rdx, rcx, rbx, rax;
+	uint64_t vector; /*always pushed by the stub*/
+    uint64_t error_code;
+	uint64_t error_code; /* error code */
+	/*pushed by the CPu*/
 	uint64_t rip;  /* instruction pointer to resume */
 	uint64_t cs; /* code segment selector */
 	uint64_t rflags;
 	uint64_t rsp; /* stack pointer before the interrupt */
 	uint64_t ss; /* stack segment selector */
 };
+
+/*default vector that the CPU pushes with an error code*/
+#define ISR_ERR(n) \
+	__attribute__((naked)) void isr_stub_##n(void) \
+	{ \
+		__asm__ volatile ( \
+		 "pushq $" #n "\n\t" \
+		 "jmp isr_common\n\t" \
+		); \
+	}
+
+#define ISR_NOERR(n) \
+	__attribute__((naked)) void isr_stub_##n(void) \
+	{ \
+		__asm__ volatile ( \
+		 "pushq $0\n\t" \
+		 "pushq $" #n "\n\t" \
+		 "jmp isr_common\n\t" \
+		); \
+	}
+
+extern __attribute__((naked)) void isr_common(void);
 
 extern void enable_pit(uint32_t); /* enable the PIT(Programmable Interval Timer) */
 extern void idt_set_entry(int, uint8_t, uint64_t, uint16_t, uint8_t); /* function to set 1 IDT Entry... */

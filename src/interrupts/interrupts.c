@@ -48,6 +48,28 @@ idt_set_entry(int index, uint8_t ist,uint64_t hand_addr, uint16_t selector, uint
    idt[index].type_attr = attr; /* 0x8e for active and 0x0e for inactive */
 }
 
+__attribute__((naked)) void isr_common(void)
+{
+	__asm__ volatile (
+		/*save all GPRs*/
+		"pushq %rax\n\t"
+		"pushq %rbx\n\t"
+		"pushq %rcx\n\t"
+		"pushq %rdx\n\t"
+		"pushq %rsi\n\t"
+		"pushq %rdi\n\t"
+		"pushq %rbp\n\t"
+		"pushq %r8\n\t"
+		"pushq %r9\n\t"
+		"pushq %r10\n\t"
+		"pushq %r11\n\t"
+		"pushq %r12\n\t"
+		"pushq %r13\n\t"
+		"pushq %r14\n\t"
+		"psuhq %r15\n\t"
+	);
+}
+
 void
 idt_load(void)
 {
