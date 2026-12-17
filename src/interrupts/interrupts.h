@@ -40,7 +40,6 @@ struct __attribute__((packed)) interrupt_frame
 	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
 	uint64_t rbp, rdi, rsi, rdx, rcx, rbx, rax;
 	uint64_t vector; /*always pushed by the stub*/
-    uint64_t error_code;
 	uint64_t error_code; /* error code */
 	/*pushed by the CPu*/
 	uint64_t rip;  /* instruction pointer to resume */
@@ -71,6 +70,7 @@ struct __attribute__((packed)) interrupt_frame
 	}
 
 extern __attribute__((naked)) void isr_common(void);
+extern void interrupt_handler(void *);
 
 extern void enable_pit(uint32_t); /* enable the PIT(Programmable Interval Timer) */
 extern void idt_set_entry(int, uint8_t, uint64_t, uint16_t, uint8_t); /* function to set 1 IDT Entry... */

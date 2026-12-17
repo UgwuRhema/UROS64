@@ -1,3 +1,4 @@
+#define ISR_STUB_IMPLEMENTATION /* emit the isr_stub_* bodies here (once) */
 #include "handlers.h"
 #include "apic.h"
 
@@ -35,13 +36,13 @@ panic_execption(const char *title, uint8_t vector, struct interrupt_frame *frame
         __asm__ volatile ("hlt");
 }
 
-__attribute__((interrupt)) void
+void
 divide_by_zero(void *frame)
 {
     panic_execption("Divide by Zero", 0, (struct interrupt_frame *)frame, 0);  
 }
 
-__attribute__((interrupt)) void
+void
 debug(void *frame)
 {
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
@@ -55,7 +56,7 @@ debug(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 non_maskable(void *frame)
 {
     
@@ -71,7 +72,7 @@ non_maskable(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 break_point(void *frame)
 {
     
@@ -87,7 +88,7 @@ break_point(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 overflow(void *frame)
 {
     
@@ -103,7 +104,7 @@ overflow(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 bound_range_exceeded(void *frame)
 {
     
@@ -119,13 +120,13 @@ bound_range_exceeded(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 invalid_opcode(void *frame)
 {
 	panic_execption("Invalid Opcode", 6, (struct interrupt_frame *)frame, 0);    
 };
 
-__attribute__((interrupt)) void
+void
 device_not_available(void *frame)
 {
     
@@ -140,7 +141,7 @@ device_not_available(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 double_fault(void *frame)
 {
     
@@ -156,7 +157,7 @@ double_fault(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 invalid_tss(void *frame)
 {
     
@@ -172,7 +173,7 @@ invalid_tss(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 segement_not_present(void *frame)
 {
     
@@ -188,7 +189,7 @@ segement_not_present(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 stack_segfault(void *frame)
 {
     
@@ -203,7 +204,7 @@ stack_segfault(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 general_protection(void *frame)
 {
 	uint64_t cr2;
@@ -211,7 +212,7 @@ general_protection(void *frame)
 	panic_execption("General Protection Fault", 13, (struct interrupt_frame *)frame, 0);
 };
 
-__attribute__((interrupt)) void
+void
 page_fault(void *frame)
 {
 	uint64_t cr2;
@@ -219,7 +220,7 @@ page_fault(void *frame)
 	panic_execption("Page Fault", 14, (struct interrupt_frame *)frame, 0);
 };
 
-__attribute__((interrupt)) void
+void
 x87_fpu_error(void *frame)
 {
     
@@ -234,7 +235,7 @@ x87_fpu_error(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 alignment_check(void *frame)
 {
     
@@ -250,7 +251,7 @@ alignment_check(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 machine_check(void *frame)
 {
     
@@ -265,7 +266,7 @@ machine_check(void *frame)
         __asm__ volatile ("hlt");
 };
 
-__attribute__((interrupt)) void
+void
 simd_error(void *frame)
 {
     
@@ -337,7 +338,7 @@ const char kdb_map_numpad[] = {
     '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
 };
 
-__attribute__((interrupt)) void
+void
 keyboard_handler(void *frame)
 {
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
@@ -403,7 +404,7 @@ keyboard_handler(void *frame)
 
 volatile uint64_t timer_ticks = 0;
 
-__attribute__((interrupt)) void
+void
 timer_handler(void *frame)
 {
 	struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
@@ -422,7 +423,7 @@ sleep(uint64_t milliseconds)
 	}
 }
 
-__attribute__((interrupt)) void
+void
 com1_handler(void *frame)
 {
 	struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
@@ -437,7 +438,7 @@ com1_handler(void *frame)
 uint8_t mouse_packet[3];
 uint8_t mouse_cycle = 0; /* a tracker */
 
-__attribute__((interrupt)) void
+void
 mouse_handler(void * frame)
 {
 	struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;

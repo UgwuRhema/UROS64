@@ -11,27 +11,29 @@ extern uint8_t mouse_packet[3];
 extern uint8_t mouse_cycle; 
 
 extern void panic_execption(const char *, uint8_t, struct interrupt_frame *, uint64_t);
-extern __attribute__((interrupt)) void divide_by_zero(void *); /* note these interrupt handlers are in order */
-/* they are in order of their vector numbers starting from zero */
-extern __attribute__((interrupt)) void debug(void *); //1
-extern __attribute__((interrupt)) void non_maskable(void *); //2
-extern __attribute__((interrupt)) void break_point(void *); //3
-extern __attribute__((interrupt)) void overflow(void *); //4
-extern __attribute__((interrupt)) void bound_range_exceeded(void *); //5
-extern __attribute__((interrupt)) void invalid_opcode(void *);; //6
-extern __attribute__((interrupt)) void device_not_available(void *); //7
-extern __attribute__((interrupt)) void double_fault(void *); //8
+/* exception handlers, in vector order starting from zero.
+ * they are plain C functions now: isr_common() calls interrupt_handler(),
+ * which dispatches to them with the interrupt frame. */
+extern void divide_by_zero(void *); //0
+extern void debug(void *); //1
+extern void non_maskable(void *); //2
+extern void break_point(void *); //3
+extern void overflow(void *); //4
+extern void bound_range_exceeded(void *); //5
+extern void invalid_opcode(void *); //6
+extern void device_not_available(void *); //7
+extern void double_fault(void *); //8
 /* vector 9 is unused */
-extern __attribute__((interrupt)) void invalid_tss(void *); //10
-extern __attribute__((interrupt)) void segement_not_present(void *); //11
-extern __attribute__((interrupt)) void stack_segfault(void *); //12
-extern __attribute__((interrupt)) void general_protection(void *); //13
-extern __attribute__((interrupt)) void page_fault(void *); //14
+extern void invalid_tss(void *); //10
+extern void segement_not_present(void *); //11
+extern void stack_segfault(void *); //12
+extern void general_protection(void *); //13
+extern void page_fault(void *); //14
 /* vector 15 currently unused */
-extern __attribute__((interrupt)) void x87_fpu_error(void *); /* what is this? */ //16
-extern __attribute__((interrupt)) void alignment_check(void *); //17
-extern __attribute__((interrupt)) void machine_check(void *); //18
-extern __attribute__((interrupt)) void simd_error(void *); //19
+extern void x87_fpu_error(void *); /* what is this? */ //16
+extern void alignment_check(void *); //17
+extern void machine_check(void *); //18
+extern void simd_error(void *); //19
 /* vectors 20 - 31 currentl unused... */
 
 extern void sleep(uint64_t);
@@ -39,9 +41,45 @@ extern void sleep(uint64_t);
 /* APIC IRQ handlers */
 extern void buffer_push(char);
 extern char buffer_pop();
-extern __attribute__((interrupt)) void keyboard_handler(void *);
-extern __attribute__((interrupt)) void timer_handler(void *);
-extern __attribute__((interrupt)) void com1_handler(void *);
-extern __attribute__((interrupt)) void mouse_handler(void *);
+extern void keyboard_handler(void *);
+extern void timer_handler(void *);
+extern void com1_handler(void *);
+extern void mouse_handler(void *);
+
+/* this same list only declares the stubs so idt_init() can reference them*/
+#ifdef ISR_STUB_IMPLEMENTATION
+#  define ISR_STUB_ERR(n)   ISR_ERR(n)
+#  define ISR_STUB_NOERR(n) ISR_NOERR(n)
+#else
+#  define ISR_STUB_ERR(n)   extern void isr_stub_##n(void);
+#  define ISR_STUB_NOERR(n) extern void isr_stub_##n(void);
+#endif
+
+ISR_STUB_NOERR(0)  
+ISR_STUB_NOERR(1)  
+ISR_STUB_NOERR(2)  
+ISR_STUB_NOERR(3)  
+ISR_STUB_NOERR(4)  
+ISR_STUB_NOERR(5)  
+ISR_STUB_NOERR(6)  
+ISR_STUB_NOERR(7)  
+ISR_STUB_ERR(8)    
+ISR_STUB_ERR(10)   
+ISR_STUB_ERR(11)   
+ISR_STUB_ERR(12)   
+ISR_STUB_ERR(13)   
+ISR_STUB_ERR(14)   
+ISR_STUB_NOERR(16) 
+ISR_STUB_ERR(17)   
+ISR_STUB_NOERR(18) 
+ISR_STUB_NOERR(19) 
+/* hardware IRQs (IOAPIC vectors) */
+ISR_STUB_NOERR(32) /* timer */
+ISR_STUB_NOERR(33) /* keyboard */
+ISR_STUB_NOERR(36) /* COM1 */
+ISR_STUB_NOERR(44) /* mouse */
+
+#undef ISR_STUB_ERR
+#undef ISR_STUB_NOERR
 
 #endif

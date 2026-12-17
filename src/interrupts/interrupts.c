@@ -48,7 +48,8 @@ idt_set_entry(int index, uint8_t ist,uint64_t hand_addr, uint16_t selector, uint
    idt[index].type_attr = attr; /* 0x8e for active and 0x0e for inactive */
 }
 
-__attribute__((naked)) void isr_common(void)
+__attribute__((naked)) void
+isr_common(void)
 {
 	__asm__ volatile (
 		/*save all GPRs*/
@@ -99,6 +100,41 @@ __attribute__((naked)) void isr_common(void)
 }
 
 void
+interrupt_handler(void *ptr) /*ptr is for the frame*/
+{
+    struct interrupt_frame *frame = (struct interrupt_frame *)ptr;
+    switch (frame->vector)
+    {
+        /* CPU exceptions */
+        case 0:  divide_by_zero(frame); break;
+        case 1:  debug(frame); break;
+        case 2:  non_maskable(frame); break;
+        case 3:  break_point(frame); break;
+        case 4:  overflow(frame); break;
+        case 5:  bound_range_exceeded(frame); break;
+        case 6:  invalid_opcode(frame); break;
+        case 7:  device_not_available(frame); break;
+        case 8:  double_fault(frame); break;
+        case 10: invalid_tss(frame); break;
+        case 11: segement_not_present(frame); break;
+        case 12: stack_segfault(frame); break;
+        case 13: general_protection(frame); break;
+        case 14: page_fault(frame); break;
+        case 16: x87_fpu_error(frame); break;
+        case 17: alignment_check(frame); break;
+        case 18: machine_check(frame); break;
+        case 19: simd_error(frame); break;
+        /* hardware IRQs (IOAPIC vectors) */
+        case 0x20: timer_handler(frame); break;
+        case 0x21: keyboard_handler(frame); break;
+        case 0x24: com1_handler(frame); break;
+        case 0x2c: mouse_handler(frame); break;
+        default:
+            break;
+    }
+}
+
+void
 idt_load(void)
 {
     static struct IDTR idtr;
@@ -128,29 +164,29 @@ idt_init(void)
         idt[i].zero         = 0;
     }
     /* let's check it out... */
-    idt_set_entry(0, 0, (uint64_t)divide_by_zero, 0x08, 0x8e);
-    idt_set_entry(1, 0, (uint64_t)debug, 0x08, 0x8e);
-    idt_set_entry(2, 0, (uint64_t)non_maskable, 0x08, 0x8e);
-    idt_set_entry(3, 0, (uint64_t)break_point, 0x08, 0x8e);
-    idt_set_entry(4, 0, (uint64_t)overflow, 0x08, 0x8e);
-    idt_set_entry(5, 0, (uint64_t)bound_range_exceeded, 0x08, 0x8e);
-    idt_set_entry(6, 0, (uint64_t)invalid_opcode, 0x08, 0x8e);
-    idt_set_entry(7, 0, (uint64_t)device_not_available, 0x08, 0x8e);
-    idt_set_entry(8, 0, (uint64_t)double_fault, 0x08, 0x8e);
-    idt_set_entry(10, 0, (uint64_t)invalid_tss, 0x08, 0x8e);
-    idt_set_entry(11, 0, (uint64_t)segement_not_present, 0x08, 0x8e);
-    idt_set_entry(12, 0, (uint64_t)stack_segfault, 0x08, 0x8e);
-    idt_set_entry(13, 0, (uint64_t)general_protection, 0x08, 0x8e);
-    idt_set_entry(14, 0, (uint64_t)page_fault, 0x08, 0x8e);
-    idt_set_entry(16, 0, (uint64_t)x87_fpu_error, 0x08, 0x8e);
-    idt_set_entry(17, 0, (uint64_t)alignment_check, 0x08, 0x8e);
-    idt_set_entry(18, 0, (uint64_t)machine_check, 0x08, 0x8e);
-    idt_set_entry(19, 0, (uint64_t)simd_error, 0x08, 0x8e);
+    idt_set_entry(0, 0, (uint64_t)isr_stub_0, 0x08, 0x8e);
+    idt_set_entry(1, 0, (uint64_t)isr_stub_1, 0x08, 0x8e);
+    idt_set_entry(2, 0, (uint64_t)isr_stub_2, 0x08, 0x8e);
+    idt_set_entry(3, 0, (uint64_t)isr_stub_3, 0x08, 0x8e);
+    idt_set_entry(4, 0, (uint64_t)isr_stub_4, 0x08, 0x8e);
+    idt_set_entry(5, 0, (uint64_t)isr_stub_5, 0x08, 0x8e);
+    idt_set_entry(6, 0, (uint64_t)isr_stub_6, 0x08, 0x8e);
+    idt_set_entry(7, 0, (uint64_t)isr_stub_7, 0x08, 0x8e);
+    idt_set_entry(8, 0, (uint64_t)isr_stub_8, 0x08, 0x8e);
+    idt_set_entry(10, 0, (uint64_t)isr_stub_10, 0x08, 0x8e);
+    idt_set_entry(11, 0, (uint64_t)isr_stub_11, 0x08, 0x8e);
+    idt_set_entry(12, 0, (uint64_t)isr_stub_12, 0x08, 0x8e);
+    idt_set_entry(13, 0, (uint64_t)isr_stub_13, 0x08, 0x8e);
+    idt_set_entry(14, 0, (uint64_t)isr_stub_14, 0x08, 0x8e);
+    idt_set_entry(16, 0, (uint64_t)isr_stub_16, 0x08, 0x8e);
+    idt_set_entry(17, 0, (uint64_t)isr_stub_17, 0x08, 0x8e);
+    idt_set_entry(18, 0, (uint64_t)isr_stub_18, 0x08, 0x8e);
+    idt_set_entry(19, 0, (uint64_t)isr_stub_19, 0x08, 0x8e);
     /* hardware IRQs */
-    idt_set_entry(0x20, 0, (uint64_t)timer_handler, 0x08, 0x8e);
-	idt_set_entry(0x21, 0, (uint64_t)keyboard_handler, 0x08, 0x8e);
-	idt_set_entry(0x2c, 0, (uint64_t)mouse_handler, 0x08, 0x8e);
-	/* COM1 serial port handler */idt_set_entry(0x24, 0, (uint64_t)com1_handler, 0x08, 0x8e);
+    idt_set_entry(0x20, 0, (uint64_t)isr_stub_32, 0x08, 0x8e);
+	idt_set_entry(0x21, 0, (uint64_t)isr_stub_33, 0x08, 0x8e);
+	idt_set_entry(0x2c, 0, (uint64_t)isr_stub_44, 0x08, 0x8e);
+	/* COM1 serial port handler */idt_set_entry(0x24, 0, (uint64_t)isr_stub_36, 0x08, 0x8e);
     idt_load();
     /* disable legacy PIC */
     pic_disable();
