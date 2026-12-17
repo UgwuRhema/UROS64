@@ -66,8 +66,36 @@ __attribute__((naked)) void isr_common(void)
 		"pushq %r12\n\t"
 		"pushq %r13\n\t"
 		"pushq %r14\n\t"
-		"psuhq %r15\n\t"
-	);
+		"pushq %r15\n\t"
+        /*rdi is the pointer to the interrupt frame*/
+        "movq %rsp, %rdi\n\t"
+        /*enforce 16-byte alignment before call, this is 
+         * from the SystemV ABI*/
+        "movq %rsp, %rbp\n\t"
+        "andq $-16, %rsp\n\t"
+        /*call the interrupt handler*/
+        "call interrupt_handler\n\t"
+        "movq %rbp, %rsp\n\t"
+        /*restore GPRs*/
+        "popq %r15\n\t"
+		"popq %r14\n\t"
+		"popq %r13\n\t"
+		"popq %r12\n\t"
+		"popq %r11\n\t"
+		"popq %r10\n\t"
+		"popq %r9\n\t"
+		"popq %r8\n\t"
+		"popq %rbp\n\t"
+		"popq %rdi\n\t"
+		"popq %rsi\n\t"
+		"popq %rdx\n\t"
+		"popq %rcx\n\t"
+		"popq %rbx\n\t"
+		"popq %rax\n\t"
+        /*we will drop vector and error-code*/
+        "addq $16, %rsp\n\t"
+        "iretq\n\t"
+    );
 }
 
 void
