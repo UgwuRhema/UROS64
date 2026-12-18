@@ -108,6 +108,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		return -1;
 	}
+	file->offset = 0;
 	/*now that we have written the data to disk, we have to change the on-disk dirent*/
 	/*
 	* TODO: we will get the parent dir and read it's contents to find the matching dirent
