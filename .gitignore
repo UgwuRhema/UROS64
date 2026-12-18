@@ -7,11 +7,11 @@ uroskrnl
 gdb_tips.md
 *.wav
 *.bmp
-boot/new_increased_page_style
+bootloader/new_increased_page_style
 *.log
 *.elf
 scripts/mkfs.nothfs
-res/gristle
+resources/gristle
 *swp*
 tests/strrchr
 vi

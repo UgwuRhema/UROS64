@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../src/filesystem/nothfs.h"
+#include "../source/filesystem/nothfs.h"
 #include <string.h>
 
 #define SECTOR_SIZE 512

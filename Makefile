@@ -9,52 +9,52 @@ CC := /usr/bin/cc
 CFLAGS := -ffreestanding -c -fno-pie -fno-stack-protector -mgeneral-regs-only -nostdlib -fno-builtin -Wall -Wextra -O2 -march=x86-64 -mno-red-zone -g
 LD := /usr/bin/ld
 LDFLAGS := -nostdlib -static
-LINK := ./src/linker.ld
+LINK := ./source/kernel_linker_script.ld
 
-BOOT_SRC := ./boot/boot.asm
-BOOT := ./boot/uboot
-S2_SRC := ./boot/stage2.asm
-S2 := ./boot/uboot2
-KE_SRC := ./src/kernel/entry.asm
-KE_O := ./src/kernel/entry.o
-K := ./src/kernel/uroskrnl.c
-K_O := ./src/kernel/uroskrnl.o
-KER := ./src/kernel/uroskrnl.elf
-KERN := ./src/kernel/uroskrnl
-VGA := ./src/vga/vga.c
-VGA_O := ./src/vga/vga.o
-FUNC := ./src/func/func.c
-FUNC_O := ./src/func/func.o
-INT := ./src/interrupts/interrupts.c
-INT_O := ./src/interrupts/interrupts.o
-HAND := ./src/interrupts/handlers.c
-HAND_O := ./src/interrupts/handlers.o
-APIC := ./src/interrupts/apic.c
-APIC_O := ./src/interrupts/apic.o
-SHELL_SRC := ./src/shell/shell.c
-SHELL_O := ./src/shell/shell.o
-MOUSE := ./src/devices/mouse/mouse.c
-MOUSE_O := ./src/devices/mouse/mouse.o
-PMM := ./src/memory/pmm.c
-PMM_O := ./src/memory/pmm.o
-VMM := ./src/memory/vmm.c
-VMM_O := ./src/memory/vmm.o
-SOUND := ./src/devices/sound/sound.c
-SOUND_O := ./src/devices/sound/sound.o
-HEAP := ./src/memory/heap.c
-HEAP_O := ./src/memory/heap.o
-ATA := ./src/filesystem/ata.c
-ATA_O := ./src/filesystem/ata.o
-BDEV := ./src/filesystem/blockdev.c
-BDEV_O := ./src/filesystem/blockdev.o
-NOTHFS := ./src/filesystem/nothfs.c
-NOTHFS_O := ./src/filesystem/nothfs.o
-VFS := ./src/filesystem/vfs.c
-VFS_O := ./src/filesystem/vfs.o
-PROC := ./src/process/process.c
-PROC_O := ./src/process/process.o
+BOOT_SRC := ./bootloader/boot.asm
+BOOT := ./bootloader/uboot
+S2_SRC := ./bootloader/stage2.asm
+S2 := ./bootloader/uboot2
+KE_SRC := ./source/uroskrnl/kernel_entry.S
+KE_O := ./source/uroskrnl/kernel_entry.o
+K := ./source/uroskrnl/uroskrnl.c
+K_O := ./source/uroskrnl/uroskrnl.o
+KER := ./source/uroskrnl/uroskrnl.elf
+KERN := ./source/uroskrnl/uroskrnl
+VGA := ./source/VGA_funcs/VGA.c
+VGA_O := ./source/VGA_funcs/VGA.o
+FUNC := ./source/functions/functions.c
+FUNC_O := ./source/functions/functions.o
+INT := ./source/interrupts/interrupts.c
+INT_O := ./source/interrupts/interrupts.o
+HAND := ./source/interrupts/handlers.c
+HAND_O := ./source/interrupts/handlers.o
+APIC := ./source/interrupts/kernel_apic.c
+APIC_O := ./source/interrupts/kernel_apic.o
+SHELL_SRC := ./source/shell/shell.c
+SHELL_O := ./source/shell/shell.o
+MOUSE := ./source/devices/mouse/mouse.c
+MOUSE_O := ./source/devices/mouse/mouse.o
+PMM := ./source/memory/physical-mm.c
+PMM_O := ./source/memory/physical-mm.o
+VMM := ./source/memory/virtual-mm.c
+VMM_O := ./source/memory/virtual-mm.o
+SOUND := ./source/devices/sound/sound.c
+SOUND_O := ./source/devices/sound/sound.o
+HEAP := ./source/memory/kernel_heap.c
+HEAP_O := ./source/memory/kernel_heap.o
+ATA := ./source/filesystem/ata_drv.c
+ATA_O := ./source/filesystem/ata_drv.o
+BDEV := ./source/filesystem/blockdev.c
+BDEV_O := ./source/filesystem/blockdev.o
+NOTHFS := ./source/filesystem/nothfs.c
+NOTHFS_O := ./source/filesystem/nothfs.o
+VFS := ./source/filesystem/virtual_fs.c
+VFS_O := ./source/filesystem/virtual_fs.o
+PROC := ./source/process/process.c
+PROC_O := ./source/process/process.o
 
-MKFS := ./src/filesystem/mkfs.c
+MKFS := ./source/filesystem/mkfs.c
 MKFS_OUT := ./scripts/mkfs.nothfs 
 
 SCRIPT1 := ./scripts/small_script.c
@@ -64,7 +64,7 @@ IMG := uros.img
 IMG2 := dummy.img
 
 .PHONY: bloader
-bloader: ./boot/boot.asm
+bloader: ./bootloader/boot.asm
 	$(AS) $(ASF) -o $(BOOT) $(BOOT_SRC)
 	chmod +x $(BOOT)
 	$(AS) $(ASF) -o $(S2) $(S2_SRC)
