@@ -81,6 +81,10 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
 	/*just a dummy write function , will implement further on this*/
 	if (!file || !buffer) return 1;
+	if (file->node->flags != VFS_FILE) {
+		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
+		return 1;
+	}
 	/*first we should check the blockdevice*/
 	if (!nothfs_root.dev) return -1; /*-1 one for failed block device*/ 
 	/*we should get the cluster*/
@@ -104,8 +108,11 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		return 1;
 	}
-	file->node->size = size;
-	/*error cause text was never allocated, it was on the stack*/
+	/*now that we have written the data to disk, we have to change the on-disk dirent*/
+	/*
+	* TODO: we will get the parent dir and read it's contents to find the matching dirent
+	* and edit it's size to match
+	*/
 	kernel_heap_free(text);
 	return size; /*return accurately the number of bytes written*/
 }
