@@ -618,6 +618,15 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 		kernel_print_log_variable("Failed to read into buffer", NOT_DONE);
 		return 1;
 	}
+	uint64_t number_of_sec = 0;
+	if (dir->flags == VFS_DIR)
+		number_of_sec = NOTHFS_DIR_SECTORS;
+	else if (dir->flags == VFS_FILE)
+		number_of_sec = 1; /*for now!*/
+	else {
+		kprint("unknown node type\n", PURPLE);
+        return 1;
+	}
 	dirent = (struct nothfs_dirent_t *)buffer;
 	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
 	{
@@ -647,11 +656,8 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			/*now we delete if for a normal file*/
 			/*set it's attribute to deleted*/
 			dirent[i].attr = NOTHFS_ATTR_DELETED;
-			/*before clearing it's clus, we should deallocate it, or hold
-			 * on maybe we should just make files to be able to be recovered somehow
-			 * anyways let's deallocate first*/
 			/*saving the cluster*/
-			int some_clus = dirent[i].clus;
+			uint64_t some_clus = dirent[i].clus;
 			dirent[i].clus = 0;
 			/*zero the name*/
 			memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
@@ -665,7 +671,9 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
                     kernel_heap_free(buffer);
 				return 1;
 			}
-			nothfs_free_sector(some_clus);
+            /*incase it is a directory, we free the three sectors every dir allocates*/
+            for (uint64_t k = 0; k < number_of_sec; ++k)
+                nothfs_free_sector(some_clus + k);
 			return 0; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
