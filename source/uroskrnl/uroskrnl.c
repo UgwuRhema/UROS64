@@ -68,7 +68,6 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(DRVS)PS/2 Keyboard Ring Buffer and Scancode Translation Online. ", ONLINE);
 	sleep(100);
 	kernel_print_log_variable("(INT)Initialized IRQ 2 and the PIT(Programmable Interval Timer). ", DONE);
-	sleep(200);
 	/*some input lag*/
 	kernel_print_log_variable("(DRVS)Activated the COM1 and initialize the Serial Driver. ", DONE);
 	sleep(100);
