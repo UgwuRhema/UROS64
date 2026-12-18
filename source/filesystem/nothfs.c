@@ -33,6 +33,7 @@ noth_filesystem_mount(struct block_device *dev)
 	/*since the superblock was written to LBA256*/
 	if (dev->read(dev, NOTHFS_VOLUME_LBA, 1, (uint8_t *)&sb) != 0)
 		return -1;
+    if (sb.sector_size != 512) return 1; //unsupported
 	if (strcmp((char *)sb.signature, "NOTHFS") != 0)
 		return 1;
 	/*the bitmap size is dictated by the on-disk superblock*/
