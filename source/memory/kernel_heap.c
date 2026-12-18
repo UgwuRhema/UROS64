@@ -153,6 +153,31 @@ kernel_heap_free(void *ptr)
 	}
 }
 
+/*fill usage with the current heap state, used by sysinfo*/
+void
+kernel_heap_get_usage(struct kernel_heap_usage_t *usage)
+{
+	if (!usage) return;
+	usage->mapped_bytes = heap_end_virt - HEAP_START_ADDR;
+	usage->free_bytes = 0;
+	usage->used_bytes = 0;
+	usage->free_blocks = 0;
+	usage->used_blocks = 0;
+	for (struct header_t *curr = heap_start; curr; curr = curr->next)
+	{
+		if (curr->is_free)
+		{
+			usage->free_bytes += curr->size;
+			usage->free_blocks++;
+		}
+		else
+		{
+			usage->used_bytes += curr->size;
+			usage->used_blocks++;
+		}
+	}
+}
+
 /*
  * Just a simple heap test function
  */

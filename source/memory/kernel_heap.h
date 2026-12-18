@@ -1,3 +1,6 @@
+#ifndef KERNEL_HEAP_H
+#define KERNEL_HEAP_H
+
 #include "virtual-mm.h"
 #include "physical-mm.h"
 #include "../functions/functions.h"
@@ -22,3 +25,18 @@ extern void *kernel_heap_malloc(uint64_t);
 extern void kernel_heap_free(void *);
 /*kernel heap test function*/
 extern void heap_walk(void);
+
+/*snapshot of the heap, used by sysinfo*/
+struct kernel_heap_usage_t
+{
+	uint64_t mapped_bytes; /*virtual space currently mapped for the heap*/
+	uint64_t free_bytes; /*sum of free block payloads*/
+	uint64_t used_bytes; /*sum of allocated block payloads*/
+	uint64_t free_blocks;
+	uint64_t used_blocks;
+};
+
+/*fill usage with the current heap state*/
+extern void kernel_heap_get_usage(struct kernel_heap_usage_t *usage);
+
+#endif /* KERNEL_HEAP_H */

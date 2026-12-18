@@ -207,6 +207,41 @@ pmm_debug_state(const char *tag)
     kprint("\n", WHITE);
 }
 
+uint64_t
+pmm_total_pages(void)
+{
+	return TOTAL_PAGES;
+}
+
+uint64_t
+pmm_free_page_count(void)
+{
+	return free_pages;
+}
+
+uint64_t
+pmm_used_page_count(void)
+{
+	return TOTAL_PAGES - free_pages;
+}
+
+/*usable RAM reported by the BIOS SMAP, capped at MAX_PHYS_ADDR*/
+uint64_t
+pmm_installed_bytes(void)
+{
+	uint64_t usable = 0;
+	for (uint32_t i = 0; i < smap_saved_count; ++i)
+	{
+		if (smap_saved[i].type != 1) continue;
+		uint64_t start = smap_saved[i].base_address;
+		uint64_t end = start + smap_saved[i].length;
+		if (end > MAX_PHYS_ADDR) end = MAX_PHYS_ADDR;
+		if (start >= end) continue;
+		usable += end - start;
+	}
+	return usable;
+}
+
 void
 smap_info(void)
 {

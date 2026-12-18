@@ -30,4 +30,10 @@ void pmm_dump_map(void);
 void pmm_debug_state(const char *);
 void smap_info(void); /*...*/
 
+/*read-only accessors, used by sysinfo and friends*/
+extern uint64_t pmm_total_pages(void);
+extern uint64_t pmm_free_page_count(void);
+extern uint64_t pmm_used_page_count(void);
+extern uint64_t pmm_installed_bytes(void); /*usable RAM reported by SMAP*/
+
 #endif

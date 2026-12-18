@@ -15,6 +15,21 @@ size_t cmd_idx = 0;
 //soon to come
 //static char cwd[CWD_MAX] = "/";
 
+/*print a byte count with a sensible unit, used by sysinfo*/
+static void
+shell_print_size(uint64_t bytes)
+{
+	if (bytes >= (1ULL << 30)) {
+		kernel_print_number(bytes >> 30, GREEN); kprint(" GB", WHITE);
+	} else if (bytes >= (1ULL << 20)) {
+		kernel_print_number(bytes >> 20, GREEN); kprint(" MB", WHITE);
+	} else if (bytes >= (1ULL << 10)) {
+		kernel_print_number(bytes >> 10, GREEN); kprint(" KB", WHITE);
+	} else {
+		kernel_print_number(bytes, GREEN); kprint(" B", WHITE);
+	}
+}
+
 void
 execute_command(int argc, char **argv)
 {
@@ -27,10 +42,14 @@ execute_command(int argc, char **argv)
         kprint("          powerdown|off  vreboot  linux\n", GREEN);
         kprint(" Memory : memmap  smap_info  heap  vmm_test\n", GREEN);
         kprint("          tmp_alloc <bytes>  tmp_free <addr>\n", GREEN);
-        kprint(" Storage: vols  mnt ata_read <lba>  ata_write <lba>  mkfs.nothfs <lba>\n", GREEN);
-        kprint(" Filesys: disk  dir mkfile makedir finddir  dirent_test  nothfs_vfs_test\n", GREEN);
-        kprint(" Debug  : info registers  trigger_pf_panic  trigger_dz_panic  trigger_uo_panic\n", GREEN);
-        kprint(" Misc   : puts <text> cat <file>\n", GREEN);
+        kprint(" Storage: vols  mnt  ata_read <lba>  ata_write <lba>  mkfs.nothfs <lba>\n", GREEN);
+        kprint(" Filesys: disk  dir [path] [-l]  finddir <path>  mkfile <file>\n", GREEN);
+        kprint("          makedir <dir>  remv <file>  cat <file>  creat_test [file]\n", GREEN);
+        kprint("          write \"<text>\" [file]  dirent_test <off>  nothfs_vfs_test\n", GREEN);
+        kprint(" Debug  : info registers  trigger_pf_panic  trigger_dz_panic\n", GREEN);
+        kprint("          trigger_uo_panic\n", GREEN);
+        kprint(" Misc   : puts <text>\n", GREEN);
+        kprint(" Tip    : 'finddir' is an alias of 'dir'; 'dir -l <path>' is verbose.\n", BLUE);
     } else if (argc == 2 && 
 			strcmp(cmd, "info") == 0 && 
 			strcmp(argv[1], "registers") == 0) {
@@ -78,12 +97,18 @@ execute_command(int argc, char **argv)
 		char cpu_brand_name[49] = {0};
 		get_cpu_vendor_name(cpu_vendor_name); /* the new function we just made to get the name */
 		get_cpu_brand_string(cpu_brand_name);
+		struct kernel_heap_usage_t heap;
+		kernel_heap_get_usage(&heap);
+		struct block_device *disk = block_device_get_primary();
         kernel_print_log_variable("OS: UROS (Unrestricted Runtime Operating System) ", ONLINE);
         kernel_print_log_variable("Kernel: UROS KERNEL(uroskrnl.ubin/uroskrnl) ", ONLINE);
+		kprint(" Version: v0.01\n", WHITE);
 		kprint(" Uptime: ", WHITE); 
 		kernel_print_number(hours, GREEN); kprint("h ", WHITE);
 		kernel_print_number(minutes, GREEN); kprint("m ", WHITE);
 		kernel_print_number(seconds, GREEN); kprint("s\n", WHITE);
+		kprint(" Timer Ticks: ", WHITE);
+		kernel_print_number(timer_ticks, GREEN); kprint(" @ 1000 Hz PIT\n", WHITE);
         kernel_print_log_variable("Architecture: x86-64 Ring 0 Flat Architecture ", ONLINE);
 		kprint(" CPU Vendor Name: ", WHITE);
 		kprint(cpu_vendor_name, GREEN); kprint("\n", WHITE);
@@ -91,6 +116,38 @@ execute_command(int argc, char **argv)
 		kprint(cpu_brand_name, GREEN); kprint("\n", WHITE);
 		kprint(" CPU Cores: ", WHITE);
 		kernel_print_number((uint64_t)get_cpu_cores(), GREEN); kprint("\n", WHITE);
+		kprint(" Physical Memory: ", WHITE);
+		shell_print_size(pmm_installed_bytes()); kprint(" installed\n", WHITE);
+		kprint(" PMM Pages: ", WHITE);
+		kernel_print_number(pmm_free_page_count(), GREEN); kprint(" free / ", WHITE);
+		kernel_print_number(pmm_total_pages(), GREEN); kprint(" total (", WHITE);
+		shell_print_size(pmm_used_page_count() * PAGE_SIZE); kprint(" used)\n", WHITE);
+		kprint(" Kernel Heap: ", WHITE);
+		shell_print_size(heap.mapped_bytes); kprint(" mapped, ", WHITE);
+		shell_print_size(heap.used_bytes); kprint(" used, ", WHITE);
+		shell_print_size(heap.free_bytes); kprint(" free (", WHITE);
+		kernel_print_number(heap.free_blocks + heap.used_blocks, GREEN); kprint(" blocks)\n", WHITE);
+		if (disk) {
+			kprint(" Disk: ", WHITE);
+			kprint(disk->name, GREEN);
+			kprint(" ", WHITE);
+			kernel_print_number(disk->sector_count, GREEN); kprint(" sectors x ", WHITE);
+			kernel_print_number(disk->sector_size, GREEN); kprint(" B (", WHITE);
+			shell_print_size(disk->sector_count * disk->sector_size); kprint(")\n", WHITE);
+		} else {
+			kprint(" Disk: no block device registered\n", PURPLE);
+		}
+		if (nothfs_root.dev) {
+			kprint(" Filesystem: ", WHITE);
+			kprint((char *)nothfs_root.superblock.signature, GREEN);
+			kprint(" v", WHITE); kernel_print_number(nothfs_root.superblock.version, GREEN);
+			kprint(", ", WHITE); kernel_print_number(nothfs_root.superblock.sector_size, GREEN);
+			kprint(" B sectors, ", WHITE); kernel_print_number(nothfs_root.superblock.total_sectors, GREEN);
+			kprint(" sectors, root@", WHITE); kernel_print_number(nothfs_root.superblock.root_start, GREEN);
+			kprint("\n", WHITE);
+		} else {
+			kprint(" Filesystem: not mounted\n", PURPLE);
+		}
         kernel_print_log_variable("APIC Status: LAPIC/IOAPIC Online. ", ONLINE);
         kernel_print_log_variable("Identity Map: 0 - 4GB (2MB Pages) ", ONLINE);
     } else if (strcmp(cmd, "vols") == 0) {
