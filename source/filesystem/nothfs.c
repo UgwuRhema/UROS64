@@ -94,7 +94,8 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
 		return 1;
 	}
-	uint8_t *text = kernel_heap_malloc(size);
+	uint8_t *text = kernel_heap_malloc(sec_size);
+	memset(text, 0, sec_size);
 	memcpy((void *)text, buffer, size); /*copy only size bytes*/
 	/*write only one sector*/
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
