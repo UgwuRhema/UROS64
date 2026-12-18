@@ -1,7 +1,7 @@
 notes
 uboot
 uboot2
-uroskrnl
+uroskrnl/uroskrnl
 *.o
 *.img
 gdb_tips.md
