@@ -80,7 +80,7 @@ int
 noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
 	/*just a dummy write function , will implement further on this*/
-	if (!file || !buffer) return 1;
+	if (!file || !buffer || !file->node) return 1;
 	if (file->node->flags != VFS_FILE) {
 		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
 		return 1;
