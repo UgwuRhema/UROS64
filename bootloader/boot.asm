@@ -50,6 +50,13 @@ _start:
 	mov ax, 0x0003
 	int 0x10
 
+	;before jumping to protected mode let's set mode
+	;13
+	;mov ax, 0x0013
+	;int 0x10
+
+	;how do we initialize out frame buffer
+
 	cli
 	mov eax, cr0
 	or eax, 1
