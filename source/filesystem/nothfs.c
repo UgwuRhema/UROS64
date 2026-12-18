@@ -74,16 +74,16 @@ noth_filesystem_mount(struct block_device *dev)
 	return 0;/*success*/
 }
 
-/*return non-zero on error*/
+/*return neg1 on error*/
 /*writes only one sector*/
 int
 noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
 	/*just a dummy write function , will implement further on this*/
-	if (!file || !buffer || !file->node) return 1;
+	if (!file || !buffer || !file->node || size == 0) return -1;
 	if (file->node->flags != VFS_FILE) {
 		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
-		return 1;
+		return -1;
 	}
 	/*first we should check the blockdevice*/
 	if (!nothfs_root.dev) return -1; /*-1 one for failed block device*/ 
@@ -96,7 +96,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	if (size > sec_size)
 	{
 		kernel_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
-		return 1;
+		return -1;
 	}
 	uint8_t *text = kernel_heap_malloc(sec_size);
 	memset(text, 0, sec_size);
@@ -106,7 +106,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	{
 		kernel_print_log_variable("noth_filesystem_write: couldn't write to file", NOT_DONE);
 		kernel_heap_free(text);
-		return 1;
+		return -1;
 	}
 	/*now that we have written the data to disk, we have to change the on-disk dirent*/
 	/*
