@@ -76,7 +76,8 @@ noth_filesystem_mount(struct block_device *dev)
 }
 
 /*return neg1 on error*/
-/*writes only one sector*/
+/*writes only one sector and overwrites the content of the files
+ * each time*/
 int
 noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
@@ -105,16 +106,58 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	/*write only one sector*/
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
 	{
-		kernel_print_log_variable("noth_filesystem_write: couldn't write to file", NOT_DONE);
+		/*cheeky*/
+		kernel_print_log_variable("noth_filesystem_write: couldn't write to file %s", NOT_DONE, file->node->name);
 		kernel_heap_free(text);
 		return -1;
 	}
 	file->offset = 0;
-	/*now that we have written the data to disk, we have to change the on-disk dirent*/
-	/*
-	* TODO: we will get the parent dir and read it's contents to find the matching dirent
-	* and edit it's size to match
-	*/
+	/*we now have the parent _clus in a vfs_node_t*/
+	uint64_t p_clus = file->node->parent_clus;
+	uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	if (!buf) {
+		kernel_heap_free(text);
+		return -1;
+	}
+	memset(buf, 0, NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	/*okay we now read from disk, this is the LBA the file/dirent is located at*/
+	uint64_t file_dirent_lba = nothfs_root.volume_start_lba + p_clus;
+	if (nothfs_root.dev->read(nothfs_root.dev, file_dirent_lba,
+				NOTHFS_DIR_SECTORS, buf) != 0)
+	{
+		kernel_print_log_variable("noth_write: failed to read file's parent directory", NOT_DONE);
+		kernel_heap_free(buf);
+		kernel_heap_free(text);
+		return -1;
+	}
+	struct nothfs_dirent_t *pdir= (struct nothfs_dirent_t *)buf;
+	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
+	{
+		if (pdir[i].attr == 0)
+			continue;
+		if (pdir[i].attr & NOTHFS_ATTR_DELETED)
+			continue;
+		if (pdir[i].attr & NOTHFS_ATTR_DIR)
+			continue;
+		if (string_compare_count((char *)pdir[i].name, file->node->name, NOTHFS_NAME_LEN) == 0)
+		{
+			/*aha now we finally go it, now we just edit the on-disk dirent*/
+			pdir[i].size = size;
+			pdir[i].datetime = 0; /*i dont have that yet*/
+			if (nothfs_root.dev->write(nothfs_root.dev, file_dirent_lba,
+						NOTHFS_DIR_SECTORS, buf) != 0) {
+				kernel_print_log_variable("noth_write: failed to write back info of %s to parent directory", NOT_DONE,
+						file->node->name);
+				kernel_heap_free(buf);
+				kernel_heap_free(text);
+				return -1;
+			}
+			/*but after this means it succeeds*/
+			break;
+		}
+	}
+	file->node->size = size;
+	kernel_heap_free(buf);
 	kernel_heap_free(text);
 	return size; /*return accurately the number of bytes written*/
 }
