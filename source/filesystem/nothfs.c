@@ -507,7 +507,8 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 	/*nothing to create without a name...*/
 	if (!name) return NULL;
 	size_t name_len = strlen(name);
-	if (name_len == 0 || name_len >= NOTHFS_NAME_LEN)
+	/*check*/
+    if (name_len == 0 || name_len >= NOTHFS_NAME_LEN)
 		return NULL;
 	/*must be mounted, we are about to touch the block device*/
 	if (!nothfs_root.dev) return NULL;
@@ -589,6 +590,8 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		nn->flags = (dirent[i].attr & NOTHFS_ATTR_DIR) ? VFS_DIR : VFS_FILE;
 		nn->size = dirent[i].size;
 		nn->ops = &nothfs_ops;
+        nn->parent_clus = parent_start_clus;
+        memcpy(nn->name, name, strlen(name));
 		nn->fs_data = (void *)(uintptr_t)clus; /*let me just use the clus directly*/
 		kernel_heap_free(buffer);
 		return nn;
@@ -767,7 +770,7 @@ noth_filesystem_lookup(struct vfs_node_t *dir, const char *name)
             memset(nnode, (uint8_t)0, (uint32_t)sizeof(*nnode));
             /*translate the on-disk dirent into a generic in-memory inode*/
             nnode->parent_clus = dir_start_clus;
-            memcpy(nnode->name, name, NOTHFS_NAME_LEN); /*copy the name*/
+            memcpy(nnode->name, name, strlen(name)); /*copy the name*/
             nnode->flags = (dirent[i].attr & NOTHFS_ATTR_DIR) ? VFS_DIR : VFS_FILE;
             nnode->size = dirent[i].size;
             nnode->ops = &nothfs_ops;
