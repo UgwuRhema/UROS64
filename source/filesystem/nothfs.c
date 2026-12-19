@@ -766,6 +766,8 @@ noth_filesystem_lookup(struct vfs_node_t *dir, const char *name)
              * we still check for allocation failure before any operations*/
             memset(nnode, (uint8_t)0, (uint32_t)sizeof(*nnode));
             /*translate the on-disk dirent into a generic in-memory inode*/
+            nnode->parent_clus = dir_start_clus;
+            memcpy(nnode->name, name, NOTHFS_NAME_LEN); /*copy the name*/
             nnode->flags = (dirent[i].attr & NOTHFS_ATTR_DIR) ? VFS_DIR : VFS_FILE;
             nnode->size = dirent[i].size;
             nnode->ops = &nothfs_ops;

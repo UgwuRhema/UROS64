@@ -22,9 +22,12 @@ struct vfs_ops_t
 /*generic inode*/
 struct vfs_node_t
 {
-	uint16_t flags; /*file or directory*/
+	/*give's away it knows info about nothfs*/
+	char name[NOTHFS_NAME_LEN];
 	uint64_t size;
+	uint64_t parent_clus;
 	struct vfs_ops_t *ops;
+	uint16_t flags; /*file or directory*/
 	void *fs_data; /*nothfs will store it's data here*/
 };
 
