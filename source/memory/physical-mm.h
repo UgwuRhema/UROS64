@@ -11,24 +11,23 @@
 
 /*Memory Map Entry struct from BIOS SMAP*/
 struct MemoryMapEntry_t {
-    uint64_t base_address; /*base address*/
+    uint64_t base_address;
     uint64_t length;
-    uint32_t type; /*1 or 0*/
+    uint32_t type;
     uint32_t acpi;
 } __attribute__((packed));
 
-/*initialize the physcial memory manager*/
 void pmm_init(uint32_t, struct MemoryMapEntry_t *);
 /*allocate a 4KB Physical Page Frame*/
 void *pmm_alloc(void);
 /*free an allocated page frame
  * probably just setting it to free */
-void pmm_free(void *);
+void pmm_free(void *);/*free page*/
 /*pmm test functions*/
 void pmm_dump_stats(void);
 void pmm_dump_map(void);
 void pmm_debug_state(const char *);
-void smap_info(void); /*...*/
+void smap_info(void);
 
 /*read-only accessors, used by sysinfo and friends*/
 extern uint64_t pmm_total_pages(void);

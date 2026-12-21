@@ -25,7 +25,7 @@ mouse_write(uint8_t value)
 	mouse_wait(1);
 	outb(0x64, 0xd4); /* send to mouse that we wanna write */
 	mouse_wait(1);
-	outb(0x60, value); /* send the actual data */
+	outb(0x60, value);
 
 	mouse_read();
 }

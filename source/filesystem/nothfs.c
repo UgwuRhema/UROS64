@@ -43,8 +43,6 @@ noth_filesystem_mount(struct block_device *dev)
 	nothfs_root.dev = dev;
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
-	//let's save the amount of sectors
-    /*pull out the 28-bit total sectors from words 60 and 61*/
     /*reuse the bitmap if we already have one big enough; 'mnt' must not
      *allocate a fresh bitmap on every mount*/
 	uint8_t *buf = nothfs_bitmap;
@@ -53,7 +51,7 @@ noth_filesystem_mount(struct block_device *dev)
 		buf = (uint8_t *)kernel_heap_malloc(bitmap_size);
 		if (!buf)
 			return -1;
-		memset(buf, 0, bitmap_size); /*clean*/
+		memset(buf, 0, bitmap_size);
 		allocated = 1;
 	}
 	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, sb.bitmap_sectors, buf) != 0)
@@ -87,9 +85,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
 		return -1;
 	}
-	/*first we should check the blockdevice*/
-	if (!nothfs_root.dev) return -1; /*-1 one for failed block device*/ 
-	/*we should get the cluster*/
+	if (!nothfs_root.dev) return -1;
 	uint64_t clus = (uint64_t)(uintptr_t)file->node->fs_data;
 	uint64_t lba = nothfs_root.volume_start_lba + clus; /*get the file's data cluster LBA*/
 	uint32_t sec_size = nothfs_root.superblock.sector_size;
@@ -102,8 +98,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	}
 	uint8_t *text = kernel_heap_malloc(sec_size);
 	memset(text, 0, sec_size);
-	memcpy((void *)text, buffer, size); /*copy only size bytes*/
-	/*write only one sector*/
+	memcpy((void *)text, buffer, size);
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
 	{
 		/*cheeky*/
@@ -112,7 +107,6 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		return -1;
 	}
 	file->offset = 0;
-	/*we now have the parent _clus in a vfs_node_t*/
 	uint64_t p_clus = file->node->parent_clus;
 	uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
 	if (!buf) {
@@ -152,21 +146,18 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 				kernel_heap_free(text);
 				return -1;
 			}
-			/*but after this means it succeeds*/
 			break;
 		}
 	}
 	file->node->size = size;
 	kernel_heap_free(buf);
 	kernel_heap_free(text);
-	return size; /*return accurately the number of bytes written*/
+	return size;
 }
 
-/*allocate one sector*/
 uint64_t
 nothfs_alloc_sector(void)
 {
-    /*get the superblock*/
     const struct nothfs_superblock *sb = &nothfs_root.superblock;
     uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
     if (!nothfs_bitmap || !nothfs_root.dev)
@@ -189,7 +180,7 @@ nothfs_alloc_sector(void)
             continue;
         if (!nothfs_bitmap_test(nothfs_bitmap, s))
         {
-            nothfs_bitmap_set(nothfs_bitmap, s); /*mark used*/
+            nothfs_bitmap_set(nothfs_bitmap, s);
             uint64_t byte_index = s / 8;
             uint64_t bitmap_sector_index = byte_index / ssize;
             uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sector_index;
@@ -208,7 +199,6 @@ nothfs_alloc_sector(void)
 uint64_t
 nothfs_alloc_contiguous(uint64_t count)
 {
-    /*get the superblock*/
     const struct nothfs_superblock *sb = &nothfs_root.superblock;
     uint32_t ssize = sb->sector_size ? sb->sector_size : NOTHFS_SECTOR_SIZE;
     if (!nothfs_bitmap || !nothfs_root.dev)
@@ -238,12 +228,10 @@ nothfs_alloc_contiguous(uint64_t count)
                 break; /*found a used sector, break out and try the next 's'*/
             }
         }
-        /*if we found a contiguous run, mark them all used and write to the disk*/
         if (found)
         {
             for (uint64_t i = 0; i < count; ++i)
                 nothfs_bitmap_set(nothfs_bitmap, s + i);
-            /*we need to write back the bitmap to the disk*/
             uint64_t byte_index = s / 8;
             uint64_t bitmap_sector_index = byte_index / ssize;
             uint64_t disk_lba = NOTHFS_VOLUME_LBA + sb->bitmap_start + bitmap_sector_index;
@@ -281,7 +269,6 @@ nothfs_free_sector(uint64_t sector)
         return;
     if (!nothfs_bitmap_test(nothfs_bitmap, sector))
         return;
-    /*clear it*/
     nothfs_bitmap_clear(nothfs_bitmap, sector);
     /*write back only the bitmap sector that holds this bit*/
     uint64_t byte_index = sector / 8;
@@ -299,8 +286,6 @@ void
 noth_filesystem_test(void)
 {
 	kernel_print_log_variable("(DRV)Drive Test", DONE);
-	//struct block_device *ata = primary_create();
-	//block_device_register(ata);
 	struct block_device *disk = block_device_get_primary();
 	if (!disk)
 	{
@@ -367,12 +352,11 @@ nothfs_readdir(struct vfs_node_t *dir)
 			file_count++; /*a directory is still a file*/
 		}
 		if (dirent[i].attr & NOTHFS_ATTR_CONTIG) {
-			/*just a debug*/
 			if (dirent[i].attr & NOTHFS_ATTR_DIR) /*if we find a dir because dir's also have
 			NOTHFS_ATTR_CONTIG */
 				continue;
 			kprint((char *)dirent[i].name, WHITE);
-			kprint(" ", WHITE);/*space between*/
+			kprint(" ", WHITE);
 			file_count++;
 		} else {
 			kprint("Something really went wrong.\n",
@@ -381,7 +365,7 @@ nothfs_readdir(struct vfs_node_t *dir)
 			return 0;
 		}
 	}
-	kernel_print_character('\n', WHITE);/*goog newline*/
+	kernel_print_character('\n', WHITE);
 	kernel_heap_free(buffer);
 	return file_count;
 }
@@ -433,7 +417,6 @@ nothfs_readdir2(struct vfs_node_t *dir)
 			file_count++;
 		}
 		if (dirent[i].attr & NOTHFS_ATTR_CONTIG) {
-			/*just a debug*/
 			if (dirent[i].attr & NOTHFS_ATTR_DIR) /*if we find a dir because dir's also have
 			NOTHFS_ATTR_CONTIG */
 				continue;
@@ -494,7 +477,7 @@ fake_nothfs_dirent_test(int add)
 	 * a directory */
 	const uint64_t test_clus2 = 20;
 	uint8_t another_buffer[512];
-	memset(another_buffer, 0, sizeof(another_buffer));/*cleanup*/
+	memset(another_buffer, 0, sizeof(another_buffer));
 	struct nothfs_dirent_t *dummy_dir = (struct nothfs_dirent_t *)another_buffer;
 	uint32_t dirent2_lba = (uint32_t)(nothfs_root.volume_start_lba + nothfs_root.superblock.root_start + 1 + add);/*the next sector after
 	the root dir, LBA 263*/
@@ -516,7 +499,7 @@ fake_nothfs_dirent_test(int add)
 	const uint64_t test_clus3 = 30;/*the new file's data cluster*/
 	char payload2[] = "I have divine intellect! God gave me divin intellect\n";
 	uint8_t buffer3[512];
-	memset(buffer3, 0, sizeof(buffer3));/*clean*/
+	memset(buffer3, 0, sizeof(buffer3));
 	struct nothfs_dirent_t *file = (struct nothfs_dirent_t *)buffer3;
 	/*it is going to be placed in the clus sector of the "docs" directory entry*/
 	uint32_t file_lba = (uint32_t)(data_lba2);/*right? I know this is a hardcode but it's a test*/
@@ -550,7 +533,6 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 	/*nothing to create without a name...*/
 	if (!name) return NULL;
 	size_t name_len = strlen(name);
-	/*check*/
     if (name_len == 0 || name_len >= NOTHFS_NAME_LEN)
 		return NULL;
 	/*must be mounted, we are about to touch the block device*/
@@ -559,7 +541,6 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 	if (parent && parent->flags != VFS_DIR) return NULL;
 	struct nothfs_dirent_t *dirent;
 	uint64_t parent_start_clus = 0;
-	/*default*/
 	if (!parent) parent_start_clus = nothfs_root.superblock.root_start;
 	else parent_start_clus = (uint64_t)(uintptr_t)parent->fs_data;
 	/*uint64_t, matching blockdev; don't truncate to 32 bits*/
@@ -580,7 +561,7 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		/*reusable slot? occupied slots are skipped.
 		 *deleted file/dir entry can actually be reused.*/
 		if (attr != 0 && (attr & NOTHFS_ATTR_DELETED) == 0)
-			continue;/*just continue*/
+			continue;
 		/*we will now create the new nothfs_dirent here*/
 		/*first we need it's new clus, so...*/
         /*if a directory we allocate 3 sectors otherwise just one*/
@@ -609,7 +590,6 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		struct vfs_node_t *nn = kernel_heap_malloc(sizeof(*nn));
 		if (!nn)
 		{
-			/*unset*/
 			nothfs_free_sector(clus);
 			break;
 		}
@@ -682,7 +662,6 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			continue; /*yes skip*/
 		if (dirent[i].attr & NOTHFS_ATTR_DELETED)
 			continue; /*yeah*/
-		/*match name*/
         if(string_compare_count((char *)dirent[i].name, file_name, NOTHFS_NAME_LEN) == 0)
         {
 			//this is rubbish
@@ -748,8 +727,8 @@ noth_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
     while (total_bytes_read < size && 
 			file->offset < file->node->size)
     {
-        uint64_t sector_index = file->offset / sector_size;/*sector index*/
-        uint64_t byte_offset = file->offset % sector_size;/*position inside sector*/
+        uint64_t sector_index = file->offset / sector_size;
+        uint64_t byte_offset = file->offset % sector_size;
         uint64_t lba = nothfs_root.volume_start_lba + starting_clus + sector_index;/*volume sector -> disk LBA*/
         if (nothfs_root.dev->read(nothfs_root.dev, lba, 1, temp) != 0)
         {
@@ -769,7 +748,6 @@ noth_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
         file->offset += chunk;
         total_bytes_read += chunk;
     }
-	/*cleanup*/
     kernel_heap_free(temp);
     return (int)total_bytes_read;
 }
@@ -799,7 +777,6 @@ noth_filesystem_lookup(struct vfs_node_t *dir, const char *name)
 			continue;
 		if (dirent[i].attr & NOTHFS_ATTR_DELETED)
 			continue;
-		/*match name*/
         if(string_compare_count((char *)dirent[i].name, name, NOTHFS_NAME_LEN) == 0)
         {
             /*we now make a new vfs_node_t*/
@@ -813,7 +790,7 @@ noth_filesystem_lookup(struct vfs_node_t *dir, const char *name)
             memset(nnode, (uint8_t)0, (uint32_t)sizeof(*nnode));
             /*translate the on-disk dirent into a generic in-memory inode*/
             nnode->parent_clus = dir_start_clus;
-            memcpy(nnode->name, name, strlen(name)); /*copy the name*/
+            memcpy(nnode->name, name, strlen(name));
             nnode->flags = (dirent[i].attr & NOTHFS_ATTR_DIR) ? VFS_DIR : VFS_FILE;
             nnode->size = dirent[i].size;
             nnode->ops = &nothfs_ops;

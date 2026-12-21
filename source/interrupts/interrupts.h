@@ -9,7 +9,6 @@
 
 extern volatile uint64_t timer_ticks;
 
-/* this is the interrupt descriptor table entry... */
 /* this is the table that tells the CPU where to jump when an interrupt fires */
 /* each entry is a like a function pointer split into two halves plus a segment selector(0x10 or 0x08(it's 0x08 we use though))*/
 struct __attribute__((packed)) IDT_Entry
@@ -19,7 +18,7 @@ struct __attribute__((packed)) IDT_Entry
     uint8_t ist; /* ist index (priviledged array of registers to special exceptions/interrupts) */
     uint8_t type_attr; /* apparently this is the interrupt gate... */
     uint16_t offset_middle; /* since we are doing 64 bit, this has to be here*/ 
-    uint32_t offset_high; /* high 16 bits of the handler address */
+    uint32_t offset_high;
     uint32_t zero; /* reserved must be zero */
 };
 
@@ -40,7 +39,7 @@ struct __attribute__((packed)) interrupt_frame
 	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
 	uint64_t rbp, rdi, rsi, rdx, rcx, rbx, rax;
 	uint64_t vector; /*always pushed by the stub*/
-	uint64_t error_code; /* error code */
+	uint64_t error_code;
 	/*pushed by the CPu*/
 	uint64_t rip;  /* instruction pointer to resume */
 	uint64_t cs; /* code segment selector */

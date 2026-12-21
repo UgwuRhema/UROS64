@@ -3,7 +3,7 @@
 
 #include "../filesystem/virtual_fs.h"
 
-#define PROCS 64 /*maximum number of processes*/
+#define PROCS 64
 
 typedef int PID;
 /*context struct, used during software
@@ -25,21 +25,21 @@ enum process_state
 
 typedef uint64_t pde_t;
 
-#define FILES_PER_PROC 16 /*16 open files per process*/
+#define FILES_PER_PROC 16
 
 struct process_control_block 
 {
-	uint64_t mem_size; /*size of memory*/
+	uint64_t mem_size;
 	pde_t page_table;
 	enum process_state proc_state;
 	char *kernel_stack; /*bottom of kernel stack*/
 	PID process_id;
 	struct process_control_block *parent;
 	uint8_t name[16]; /*debugging purposes*/
-	struct context *context; /*registers values*/
+	struct context *context;
 	int killed;
 	struct vfs_file_t *open_files[FILES_PER_PROC];
-	struct vfs_node_t *cwd; /*current working directory*/
+	struct vfs_node_t *cwd;
 };
 
 #endif

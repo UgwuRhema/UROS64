@@ -581,7 +581,6 @@ execute_command(int argc, char **argv)
             kernel_print_log_variable("Couldn't create file %s", NOT_DONE, fname);
             return;
         }
-        /*we free*/
         kernel_heap_free(node);
     } else if (strcmp(cmd, "cat") == 0) {
 		if (argc < 2) {
@@ -613,8 +612,8 @@ execute_command(int argc, char **argv)
 					kernel_print_character(buffer[i], WHITE);
 			}
 			kprint("\n", WHITE);
-			kernel_heap_free((void *)buffer);/*free the buffer*/
-			virtual_filesystem_close(&nothfs_file);/*free the inode*/
+			kernel_heap_free((void *)buffer);
+			virtual_filesystem_close(&nothfs_file);
 		} else {
 			kprint("File not found!\n", PURPLE);
 		}
@@ -637,7 +636,6 @@ execute_command(int argc, char **argv)
         }
 		for (int i = 0; i < 512; ++i)
 			kernel_print_number((uint64_t)buffer[i], WHITE);
-		/*cleanup*/
 		kernel_heap_free((void *)found);
 	} else if (strcmp(cmd, "ncore") == 0){
 		kernel_print_number((uint64_t)get_cpu_cores(), WHITE);
@@ -663,7 +661,6 @@ shell_init(void)
     //kprint("\n", WHITE);
 	memset(cmd_buf, 0, CMD_MAX_LEN);
     cmd_idx = 0;
-	//kprint("[", WHITE);
 	kprint("Noth% ", WHITE);
 }
 
@@ -688,7 +685,6 @@ shell_update(void)
         /* reset command line */
         cmd_idx = 0;
         memset(cmd_buf, 0, CMD_MAX_LEN);
-		//kprint("", WHITE);
         kprint("Noth% ", WHITE);
     } else if (c == '\b'){
         if (cmd_idx > 0)

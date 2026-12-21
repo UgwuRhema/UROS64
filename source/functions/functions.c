@@ -2,14 +2,12 @@
 #include "../VGA_funcs/VGA.h"
 #include <stddef.h>
 
-//send commands to port...
 void 
 outb(u16 port, u8 val)
 {
     __asm__ volatile ("outb %0, %1" : : "a"(val), "Nd"(port));
 }
 
-//reads from port
 u8
 inb(u16 port)
 {
@@ -52,7 +50,6 @@ void *memcpy(void * restrict dest, const void * restrict src, size_t n)
     return dest;
 }
 
-/* write to a 64 bit Model Specific Register */
 void
 wrmsr(u32 msr, u64 val)
 {
@@ -61,7 +58,6 @@ wrmsr(u32 msr, u64 val)
 	__asm__ volatile ("wrmsr" :: "a"(low), "d"(high), "c"(msr));
 }
 
-/* read from a Model Specific Register */
 u64
 rdmsr(u32 msr)
 {
@@ -119,7 +115,7 @@ kernel_string_compare(char *x, char *y)
 {
 	while (*x && *y)
 	{
-		if (*x++ != *y++)/*no match*/
+		if (*x++ != *y++)
 			return 0;
 	}
 	return (*y == '\0');
@@ -146,7 +142,7 @@ kernel_string_character(const char *str, int c)
     for (;;)
     {
         if (*str == ch)
-            return (char *)str;/*match->return*/
+            return (char *)str;
         if (*str == '\0')
             return NULL;
         str++;
@@ -248,13 +244,11 @@ shutdown(void)
 int64_t string_to_int(const char* str)
 {
 	 int64_t result = 0;
-	 int64_t sign = 1; //numbers are positive by default
-	//skip whitespace
+	 int64_t sign = 1;
 	while (*str == ' ' || *str == '\t' || *str == '\n')
 	{
 		str++;
 	}
-	//handle sign
 	if (*str == '-')
 	{
 		sign = -1;
@@ -262,7 +256,6 @@ int64_t string_to_int(const char* str)
 	} else if (*str == '+'){
 		str++;
 	}
-	//main conversion
 	while (*str >= '0' && *str <= '9')
 	{
 		result = result * 10 + (*str - '0');
@@ -274,9 +267,9 @@ int64_t string_to_int(const char* str)
 void
 get_cpu_vendor_name(char *vendor)
 {
-	u32 eax, ebx, ecx, edx; /* the 32bit registers */
+	u32 eax, ebx, ecx, edx;
 	/* ebx, ecx and edx store the string, while eax call the function 0x0 */
-	__asm__ volatile ("cpuid" : "=b"(ebx), "=d"(edx), "=c"(ecx), "=a"(eax) : "a"(0)); /* call CPUID with eax=0x0 */
+	__asm__ volatile ("cpuid" : "=b"(ebx), "=d"(edx), "=c"(ecx), "=a"(eax) : "a"(0));
 	*((u32 *)&vendor[0]) = ebx;
 	*((u32 *)&vendor[4]) = edx;
 	*((u32 *)&vendor[8]) = ecx;
@@ -313,7 +306,7 @@ get_cpu_brand_string(char *brand)
 int
 get_cpu_cores()
 {
-	uint32_t eax, ebx, ecx, edx;/*useful registers*/
+	uint32_t eax, ebx, ecx, edx;
 	eax = 0;
 	__asm__ volatile ("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(eax));
 	if (eax < 0x0b)/*if th CPU doesn't support leaf 0x0b, fallback to one core*/
@@ -327,7 +320,6 @@ get_cpu_cores()
 	return (int)ebx;
 }
 
-/* just a generic default panic trigger */
 void
 panic(void)
 {
@@ -338,12 +330,11 @@ panic(void)
 		__asm__ volatile ("hlt");
 }
 
-/*simple k_strrchr*/
 char *
 k_strrchr(const char *p, int ch)
 {
 	char *save = NULL;
-	for (; *p; p++)/*advance p; stop at the NUL terminator*/
+	for (; *p; p++)
 	{
 		if (*p == (char)ch)
 			save = (char *)p;
@@ -351,5 +342,5 @@ k_strrchr(const char *p, int ch)
 	/*return if the character is the null terminator*/
 	if ((char)ch == '\0')
 		return (char *)p;
-	return save;/*NULL if no match*/
+	return save;
 }

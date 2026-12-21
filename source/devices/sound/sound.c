@@ -1,6 +1,5 @@
 #include "sound.h"
 
-/* play sound using built in speaker */
 static void 
 play_sound(u32 nFrequency)
 {
@@ -21,7 +20,6 @@ play_sound(u32 nFrequency)
     }
 }
 
-/* stop the sound */
 static void 
 nosound()
 {
@@ -29,7 +27,6 @@ nosound()
 	outb(0x61, tmp);
 }
 
-/* make a beep */
 void
 beep()
 {

@@ -5,8 +5,6 @@
 #include "interrupts.h"
 #include "../devices/mouse/mouse.h"
 
-//extern uint64_t timer_ticks;
-
 extern uint8_t mouse_packet[3];
 extern uint8_t mouse_cycle; 
 

@@ -3,7 +3,6 @@
 
 typedef uint64_t u64;
 
-//#include "../VGA_funcs/VGA.h"
 #include "../functions/functions.h"
 #include "../memory/physical-mm.h"
 #include "../memory/virtual-mm.h"
@@ -15,27 +14,15 @@ typedef uint64_t u64;
 #include "../filesystem/blockdev.h"
 #include "../filesystem/virtual_fs.h"
 
-/*
-uint64_t get_uptime_in_minutes(uint64_t timer_ticks)
-{
-	uint64_t total_seconds =  timer_ticks / 1000;
-	uint64_t minutes = total_seconds / 60;
-	uint64_t seconds = total_seconds % 60;
-	return minutes;
-}
-*/
-
 void
 uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t *mmap_entries)
 {
-	/* enable_pit(1000); */
 	idt_init();
 	kprint("Kernel loading...\n" , WHITE);
 	beep();
 	kprint("UROS(Unrestricted Runtime Operating System) KERNEL ", WHITE);
 	kprint("v0.01\n", GREEN);
 	kprint("x86-64-bit Unrestricted Kernel written in C & ASM, porting to URSL soon\n", WHITE);
-	/*kprint("\n", WHITE); */
 	serial_kernel_print("Entering setup....\n");
 	kernel_print_log_variable("(HARD)Enabled PC Speaker. ", DONE);
 	char cpu_vendor_name[13] = {0};
@@ -112,17 +99,17 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(DRV)ATA PIO Driver Subsystem ata_read_sector test success. ", DONE);
 	kernel_print_log_variable("(DRV)ATA PIO Driver Write Sector Support. ", DONE);
 	kernel_print_log_variable("(DRV)ATA Identify Master/Slave Support. ", DONE);
-	struct block_device *ata = primary_create();/*create the block device*/
-	block_device_register(ata);/*and register it to the list of block devices*/
+	struct block_device *ata = primary_create();
+	block_device_register(ata);
 	kernel_print_log_variable("(DRV)ATA BlockDevice Created and Registered. ", DONE);
-	int is_mounted = 0;/*mount tracker*/
+	int is_mounted = 0;
 	int mnt = noth_filesystem_mount(ata);
 	if (mnt != 0) {
 		kernel_print_log_variable("(DRV)Block Device failed to initialize. ", NOT_DONE);
 	} else {
-		is_mounted = 1; /*we set the mount tracker*/
+		is_mounted = 1;
 	}
-	int vfs_init_res = vfs_init();/*initialize Virtual File System*/
+	int vfs_init_res = vfs_init();
     if (vfs_init_res != 0)
     {
         kernel_print_log_variable("(VFS)Failed to initialize VFS. ", NOT_DONE);
@@ -149,7 +136,6 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_heap_free(ptr);
 	sleep(900);
 	shell_init();
-    /* infinte loop */
 	while (1)
 	{
 		shell_update(); /* process queued characters from key_buffer */

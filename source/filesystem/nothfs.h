@@ -4,14 +4,13 @@
 #include <stdint.h>
 #include "blockdev.h"
 
-#define NOTHFS_MAGIC "NOTHFS\0" /*magic the superblock*/
+#define NOTHFS_MAGIC "NOTHFS\0"
 #define NOTHFS_VOLUME_LBA 256 /*nothfs
 superblock defailt logical block address*/
 
-#define NOTHFS_DIRENT_SIZE 64 /*default dirent size*/
-#define NOTHFS_NAME_LEN 38 /*max filename len*/
+#define NOTHFS_DIRENT_SIZE 64
+#define NOTHFS_NAME_LEN 38
 
-/*each sector size*/
 #define NOTHFS_SECTOR_SIZE 512
 /*number of sectors we scan at the start of a directory*/
 #define NOTHFS_DIR_SECTORS 3
@@ -25,15 +24,13 @@ superblock defailt logical block address*/
 struct nothfs_dirent_t
 {
 	uint16_t attr;/*FILE, DIR or DELETED*/
-	uint8_t name[NOTHFS_NAME_LEN];/*null terminated filename*/
+	uint8_t name[NOTHFS_NAME_LEN];
 	uint64_t clus;/*starting sector, relative to volume start*/
 	uint64_t size;/*file size in bytes*/
 	uint64_t datetime;
-	/*already packed*/
 } __attribute__((packed));
 
 /*we match the exact one used in mkfs.nothfs*/
-/*single nothfs_superblock*/
 struct nothfs_superblock {
 	uint8_t signature[8];
 	uint32_t version;
@@ -50,7 +47,7 @@ struct nothfs_superblock {
  * we use this to track every bit of the nothfs disk
  * after it has been mounted*/
 struct nothfs_mount_info_t {
-	struct block_device *dev; /*block device*/
+	struct block_device *dev;
 	uint64_t volume_start_lba;
 	struct nothfs_superblock superblock;
 };
@@ -101,7 +98,7 @@ extern int noth_filesystem_delete(struct vfs_node_t *, const char *);
 /*add a size field for safety, yes*/
 extern int noth_filesystem_write(struct vfs_file_t *, void *, uint64_t);
 
-extern void fake_nothfs_dirent_test(int);/*test*/
+extern void fake_nothfs_dirent_test(int);
 extern int noth_filesystem_read(struct vfs_file_t *, void *, uint64_t);
 extern struct vfs_node_t *noth_filesystem_lookup(struct vfs_node_t *, const char *);
 

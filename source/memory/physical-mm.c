@@ -60,7 +60,6 @@ pmm_init(uint32_t count, struct MemoryMapEntry_t *entries)
 	{
 		if (!bitmap_test(a / PAGE_SIZE)) { bitmap_set(a / PAGE_SIZE); free_pages--; }
 	}
-	/* at the very end of pmm_init, after the kernel reservation loop */
     kprint("pmm_init END: saved=", WHITE); kernel_print_hexadecimal((uint64_t)smap_saved, WHITE);
     kprint(" count=", WHITE); kernel_print_number(smap_saved_count, WHITE);
     kprint(" free=", WHITE); kernel_print_number(free_pages, WHITE);

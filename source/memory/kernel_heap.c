@@ -14,7 +14,6 @@ kernel_heap_initialize(uint64_t initial_pages)
 		void *phys = pmm_alloc();
 		if (!phys)
 		{
-			/* memory allocation failure */
 			panic(); /* this functions just clears interrupts and halts the CPU */
 		}
 		if (vmm_map(virt, (uint64_t)phys, PTE_WRITABLE) != 0)
@@ -44,15 +43,14 @@ kernel_heap_grow(size_t how_much)
 {
 	size_t actual_bytes = (how_much > EXTRA_ADD_PAGES) ? how_much : EXTRA_ADD_PAGES;
 	size_t pages = (actual_bytes + PAGE_SIZE - 1) / PAGE_SIZE;
-	uint64_t base_va = heap_end_virt;/*end of heap*/
-	size_t done = 0;/*tracker*/
+	uint64_t base_va = heap_end_virt;
+	size_t done = 0;
 	for (; done < pages; ++done)
 	{
-		/*calculate the virtual address*/
 		uint64_t virt = base_va + (done * PAGE_SIZE);
 		void *pa = pmm_alloc();
 		if (!pa) break;
-		memset(pa, 0, PAGE_SIZE); /*clean newly allocated page*/
+		memset(pa, 0, PAGE_SIZE);
 		if (vmm_map(virt, (uint64_t)pa, PTE_WRITABLE) != 0)
 		{
 			pmm_free(pa);
@@ -110,12 +108,11 @@ kernel_heap_malloc(uint64_t size)
 				/* hand back the pointer! */
 				return (void *)((char *)curr + sizeof(struct header_t));
 			}
-			/*increment*/
 			curr = curr->next;
 		}
 		/*heap full? map more pages and try the walk one more time*/
 		if (kernel_heap_grow(size + sizeof(struct header_t)) != 0)
-			return NULL; /*could not map any pages*/
+			return NULL;
 	}
 	/*this almost won't meet but still the function
 	 * needs and end-point*/
@@ -143,7 +140,6 @@ kernel_heap_free(void *ptr)
 	{
 		if (curr->is_free && curr->next && curr->next->is_free)
 		{
-			/* merge next block into current block */
 			/* this supposedly prevents external fragmentation */
 			curr->size += sizeof(struct header_t) + curr->next->size;
 			curr->next = curr->next->next;

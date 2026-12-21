@@ -14,7 +14,6 @@ struct block_device
 	void *driver_data;
 };
 
-/*register a new block device*/
 extern int block_device_register(struct block_device *);
 /*get external primary block device for mounting*/
 extern struct block_device *block_device_get_primary(void);

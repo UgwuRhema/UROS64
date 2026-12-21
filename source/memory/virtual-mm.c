@@ -86,7 +86,6 @@ vmm_unmap(u64 virt)
 u64 
 vmm_translate(u64 virt)
 {
-	/* stuff */
 	u64 *pt = walk_to_page_table(virt, 0);
 	if (pt)
 		return (pt[PT_IDX(virt)] & ~0xfffULL);
@@ -97,7 +96,7 @@ void
 vmm_test(void)
 {
 	kprint("Starting the VMM TEST!\n", PURPLE);
-	void *phys = pmm_alloc(); /* a physical address */
+	void *phys = pmm_alloc();
 	u64 virt = VMM_BASE + 0x1000;
 	kprint("phys=", WHITE); kernel_print_hexadecimal((u64)phys, GREEN); kprint("\n", WHITE);
 	kprint("virt=", WHITE); kernel_print_hexadecimal(virt, PURPLE); kprint("\n", WHITE);

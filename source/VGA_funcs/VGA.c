@@ -5,23 +5,19 @@
 
 uint64_t cursor_pos = 0;
 
-/* page fault */
-
 void 
 kernel_print_character(char c, u16 attr)
 {
-    /* handle newline */
     if (c == '\n')
     {
         cursor_pos = (cursor_pos / _VGA_COLS + 1) * _VGA_COLS;         
-    } else if (c == '\b'){ /* handle backspace */
+    } else if (c == '\b'){
         if (cursor_pos > 0)
         {
             cursor_pos--;
             _VGA_BUF[cursor_pos] = (u16)32 | (attr << 8);
         }
     } else {
-        /* else it's just a normal character... */
         _VGA_BUF[cursor_pos] = (u16)c | (attr << 8);
         cursor_pos++;
     }
@@ -40,7 +36,6 @@ kernel_print_character(char c, u16 attr)
 void 
 kprint(const char *str, u16 attr)
 {
-    /* while the current character is not the '\0' null terminator */
     while (*str)
     {
        kernel_print_character(*str++, attr);
@@ -162,7 +157,7 @@ kernel_variable_print(const char *fmt, va_list args, u16 color)
 			case '%':
 				kernel_print_character('%', color);
 				break;
-			default: /*unknown specifier, print it as-is*/
+			default:
 				kernel_print_character('%', color);
 				kernel_print_character(*p, color);
 				break;
@@ -191,7 +186,7 @@ kernel_print_log_variable(const char *fmt, enum status s, ...)
 void
 kernel_print_hexadecimal(uint64_t num, u16 color)
 {
-    const char *hex = "0123456789ABCDEF"; /* valid hexadecimal values */
+    const char *hex = "0123456789ABCDEF";
     kprint("0x", color);
     /* let's print all hex digit */
     for (int i = 15; i >= 0; i--)
@@ -246,7 +241,6 @@ vga_scroll(void)
 {
 	u16 *vga = (u16*)_VGA_ADDR;
 
-	//physically shift rows 1 to 24 up by one row
 	for (int y = 0; y < _VGA_ROWS - 1; y++)
 	{
 		for (int x = 0; x < _VGA_COLS; x++)
@@ -255,7 +249,6 @@ vga_scroll(void)
 		}
 	}
 
-	//clear out the very bottom row (row 24) to make it empty space
 	u16 blank_cell = (u16)' ' | (WHITE << 8);
 	for (int x = 0; x < _VGA_COLS; x++)
 	{

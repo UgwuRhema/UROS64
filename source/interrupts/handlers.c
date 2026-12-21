@@ -285,7 +285,7 @@ simd_error(void *frame)
 /* buffer for keyboard (driver) */
 #define _BUFFER_SIZE 128
 
-volatile char key_buffer[_BUFFER_SIZE]; /* actual */
+volatile char key_buffer[_BUFFER_SIZE];
 volatile int buffer_head = 0;
 volatile int buffer_tail = 0;
 
@@ -305,7 +305,6 @@ buffer_push(char c)
 char
 buffer_pop(void)
 {
-    /* check buffer bounds */
     if (buffer_head == buffer_tail)
         return 0;
     char c = key_buffer[buffer_tail];
@@ -345,8 +344,7 @@ keyboard_handler(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
     (void)int_frame; /* i doubt it'll be used */
 
-    uint8_t scancode = inb(0x60); /* read scancode from PS/2 port since it's a PS/2 Keyboard bus */
-
+	uint8_t scancode = inb(0x60); /* read scancode from PS/2 port since it's a PS/2 Keyboard bus */
     /* handle extended scancode perfix */
     if (scancode == 0xe0)
     {
@@ -354,7 +352,6 @@ keyboard_handler(void *frame)
          lapic_eoi();
          return;   
     }
-
     /* handle break code */
     if (scancode & 0x80)
     {
@@ -365,14 +362,13 @@ keyboard_handler(void *frame)
         }
         is_extended = 0;
     }
-
     /* handle make code (key press) */
     else {
         if (scancode == 0x2a || scancode == 0x36)
             shift_pressed = 1;
-        else if (scancode == 0x3a) /* caps */
+        else if (scancode == 0x3a) /*caps*/
             caps_lock = !caps_lock;
-        else if (scancode == 0x0e) /* \b */
+        else if (scancode == 0x0e)/*backspace*/
             buffer_push('\b');
         else if (is_extended && scancode == 0x35) /* keypad '/' */
             buffer_push('/');
@@ -395,11 +391,9 @@ keyboard_handler(void *frame)
                 }
                 buffer_push(c);
             }
-            
         }
         is_extended = 0;
     }
-
     lapic_eoi(); /* always send! */
 }
 
@@ -445,16 +439,16 @@ com1_handler(void *frame)
 }
 
 uint8_t mouse_packet[3];
-uint8_t mouse_cycle = 0; /* a tracker */
+uint8_t mouse_cycle = 0;
 
 void
 mouse_handler(void * frame)
 {
 	struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
-	uint8_t status = inb(0x64); /* read status register to ensure data is ready */
+	uint8_t status = inb(0x64); /*read status register to ensure data is ready*/
 
-	if (status & 0x01) /* if there is a data to read */
+	if (status & 0x01)
 	{
 		uint8_t data = inb(0x60);
 		switch (mouse_cycle)
@@ -469,7 +463,7 @@ mouse_handler(void * frame)
 				break;
 			case 2: /* byte 3 is the Y axis movement */
 				mouse_packet[2] = data;
-				mouse_cycle = 0; /* reset */
+				mouse_cycle = 0;
 				serial_kernel_print("Mouse Moved!");
 				break;
 		}

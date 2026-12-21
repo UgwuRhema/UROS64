@@ -12,8 +12,8 @@ struct vfs_node_t;
 
 struct vfs_ops_t
 {
-	int (*read)(struct vfs_file_t *, void *, uint64_t); /*read data from a file*/
-	struct vfs_node_t *(*create)(struct vfs_node_t *, const char *, uint16_t); /*create a file*/
+	int (*read)(struct vfs_file_t *, void *, uint64_t);
+	struct vfs_node_t *(*create)(struct vfs_node_t *, const char *, uint16_t);
 	/*find a file by name and return a new node if found*/
 	struct vfs_node_t *(*lookup)(struct vfs_node_t *, const char *);
 	int (*delete)(struct vfs_node_t *, const char *);

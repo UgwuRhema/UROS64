@@ -2,12 +2,11 @@
 #include "handlers.h"
 #include "kernel_apic.h"
 
-struct IDT_Entry idt[_IDT_ENTRIES];/*256 IDT Entries*/
+struct IDT_Entry idt[_IDT_ENTRIES];
 
 #define PIT_COMMAND 0x43
 #define PIT_CHANNEL0 0x40
 
-/*enables the programmable interval timer*/
 void 
 enable_pit(uint32_t freq)
 {
@@ -18,7 +17,6 @@ enable_pit(uint32_t freq)
 	outb(PIT_CHANNEL0, (uint8_t)((divisor >> 8) & 0xff));
 }
 
-/*enable's COM1 serial port*/
 void
 serial_init(void)
 {
@@ -38,9 +36,8 @@ serial_init(void)
 void
 idt_set_entry(int index, uint8_t ist,uint64_t hand_addr, uint16_t selector, uint8_t attr)
 {
-	/*this sets one IDT Entry*/
    idt[index].offset_low = hand_addr & 0xffff; /* low 16 bits */
-   idt[index].offset_middle = (hand_addr >> 16) & 0xffff; /* blah blah */
+   idt[index].offset_middle = (hand_addr >> 16) & 0xffff;
    idt[index].offset_high = (hand_addr >> 32);
    idt[index].ist = ist & 0x07;
    idt[index].selector = selector;
@@ -52,7 +49,6 @@ __attribute__((naked)) void
 isr_common(void)
 {
 	__asm__ volatile (
-		/*save all GPRs*/
 		"pushq %rax\n\t"
 		"pushq %rbx\n\t"
 		"pushq %rcx\n\t"
@@ -74,10 +70,8 @@ isr_common(void)
          * from the SystemV ABI*/
         "movq %rsp, %rbp\n\t"
         "andq $-16, %rsp\n\t"
-        /*call the interrupt handler*/
         "call interrupt_handler\n\t"
         "movq %rbp, %rsp\n\t"
-        /*restore GPRs*/
         "popq %r15\n\t"
 		"popq %r14\n\t"
 		"popq %r13\n\t"
@@ -100,7 +94,7 @@ isr_common(void)
 }
 
 void
-interrupt_handler(void *ptr) /*ptr is for the frame*/
+interrupt_handler(void *ptr)
 {
     struct interrupt_frame *frame = (struct interrupt_frame *)ptr;
     switch (frame->vector)
@@ -158,7 +152,7 @@ idt_init(void)
         idt[i].offset_low   = 0;
         idt[i].selector     = 0;
         idt[i].ist          = 0;
-        idt[i].type_attr    = 0;   // present bit cleared = invalid
+        idt[i].type_attr    = 0;
         idt[i].offset_middle= 0;
         idt[i].offset_high  = 0;
         idt[i].zero         = 0;
@@ -186,15 +180,12 @@ idt_init(void)
     idt_set_entry(0x20, 0, (uint64_t)isr_stub_32, 0x08, 0x8e);
 	idt_set_entry(0x21, 0, (uint64_t)isr_stub_33, 0x08, 0x8e);
 	idt_set_entry(0x2c, 0, (uint64_t)isr_stub_44, 0x08, 0x8e);
-	/* COM1 serial port handler */idt_set_entry(0x24, 0, (uint64_t)isr_stub_36, 0x08, 0x8e);
+	idt_set_entry(0x24, 0, (uint64_t)isr_stub_36, 0x08, 0x8e);
     idt_load();
-    /* disable legacy PIC */
     pic_disable();
-    //bring up APIC hardware
     lapic_init();
 	enable_pit(1000);
 	serial_init();
-	/* route keyboard (IRQ 1) to  vector 33 or 0x21 */
 	mouse_init();
 	/* for some reason the PIT on at IOAPIC Pin 2 */
 	ioapic_map_irq(2, 0x20, 0);
@@ -202,6 +193,5 @@ idt_init(void)
 	ioapic_map_irq(1, 0x21, 0);
 	ioapic_map_irq(4, 0x24, 0);
 	ioapic_map_irq(12, 0x2c, 0);
-	/* finally unmask all interrupts */
     __asm__ volatile ("sti");
 }

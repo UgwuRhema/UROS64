@@ -23,7 +23,7 @@ struct block_device *
 primary_create(void)
 {
 	ata_primary_dev.name = "ata0";
-	ata_primary_dev.sector_size = 512;/*each sector size*/
+	ata_primary_dev.sector_size = 512;
 	ata_primary_dev.sector_count = 20480;/*hardcode for now, 10MiB*/
 	ata_primary_dev.read = &ata_read_wrapper;
 	ata_primary_dev.write = &ata_write_wrapper;
@@ -49,7 +49,6 @@ ata_read_sector(uint32_t lba, uint8_t *buffer)
 	/* poll the status register */
 	uint32_t timeout = 1000000;
 	uint8_t status = inb(ATA_PRIMARY_STATUS);
-	/*busy-wait*/
 	while ((status & ATA_STATUS_BSY) && --timeout)
 		status = inb(ATA_PRIMARY_STATUS);
 	if (!timeout)
@@ -90,7 +89,7 @@ ata_write_sector(uint32_t lba, uint8_t *buffer)
         return -1;
     outb(ATA_PRIMARY_DRIVE, ata_drive_select | ((lba >> 24) & 0x0f));
     ata_io_delay();
-	outb(ATA_PRIMARY_SECCOUNT, 1);/*1 sector*/
+	outb(ATA_PRIMARY_SECCOUNT, 1);
 	outb(ATA_PRIMARY_LBA_LOW, (uint8_t)lba); /* send the remaining LBA bytes */
     outb(ATA_PRIMARY_LBA_MID, (uint8_t)(lba >> 8));
     outb(ATA_PRIMARY_LBA_HIGH, (uint8_t)(lba >> 16));
@@ -119,8 +118,8 @@ ata_read_wrapper(struct block_device *d, uint64_t lba, uint32_t count, void *buf
 	for (uint32_t i=0;i<count;++i)
 	{
 		int result = ata_read_sector(lba + i, ptr);
-		if (result < 0) return -1;/*fail early*/
-		ptr += 512;/*advance by one sector*/
+		if (result < 0) return -1;
+		ptr += 512;
 	}
 	return 0;
 }
@@ -134,7 +133,7 @@ ata_write_wrapper(struct block_device *d, uint64_t lba, uint32_t count, const vo
 	for (uint32_t i=0;i<count;++i)
 	{
 		int result = ata_write_sector(lba + i, ptr);
-		if (result < 0) return -1;/*aslo fail early*/
+		if (result < 0) return -1;
 		ptr += 512;
 	}
 	return 0;
@@ -144,7 +143,7 @@ ata_write_wrapper(struct block_device *d, uint64_t lba, uint32_t count, const vo
 int
 ata_identify(void)
 {
-	outb(ATA_PRIMARY_DRIVE, ATA_DRIVE_MASTER);/*select the primary slave drive*/
+	outb(ATA_PRIMARY_DRIVE, ATA_DRIVE_MASTER);
 	outb(ATA_PRIMARY_SECCOUNT, 0x00);
 	outb(ATA_PRIMARY_LBA_LOW, 0x00);
 	outb(ATA_PRIMARY_LBA_MID, 0x00);
@@ -165,8 +164,8 @@ ata_identify(void)
 	kprint(" ", WHITE);
 	for (int i = 27; i <= 46; ++i)
 	{
-		char high = (char)(info[i] >> 8);  // Upper byte
-		char low  = (char)(info[i] & 0xFF); // Lower byte
+		char high = (char)(info[i] >> 8);
+		char low  = (char)(info[i] & 0xFF);
 
 		// ATA text standard streams characters byte-swapped
 		if (high != ' ') kernel_print_character(high, GREEN);
@@ -174,7 +173,6 @@ ata_identify(void)
 	}
 	// Extract total 28-bit LBA sectors out of words 60 and 61
 	u32 total_sectors = ((u32)info[61] << 16) | info[60];
-	// stash it in the global
 	kprint(" (", WHITE);
 	kernel_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
 	kprint(" MB)\n", WHITE);
@@ -184,7 +182,7 @@ ata_identify(void)
 int
 ata_identify_slave(void)
 {
-	outb(ATA_PRIMARY_DRIVE, ATA_DRIVE_SLAVE);/*select the primary slave drive*/
+	outb(ATA_PRIMARY_DRIVE, ATA_DRIVE_SLAVE);
 	outb(ATA_PRIMARY_SECCOUNT, 0x00);
 	outb(ATA_PRIMARY_LBA_LOW, 0x00);
 	outb(ATA_PRIMARY_LBA_MID, 0x00);
@@ -206,8 +204,8 @@ ata_identify_slave(void)
 	kprint(" ", WHITE);
 	for (int i = 27; i <= 46; ++i)
 	{
-		char high = (char)(info[i] >> 8);  // Upper byte
-		char low  = (char)(info[i] & 0xFF); // Lower byte
+		char high = (char)(info[i] >> 8);
+		char low  = (char)(info[i] & 0xFF);
 
 		// ATA text standard streams characters byte-swapped
 		if (high != ' ') kernel_print_character(high, GREEN);
@@ -215,7 +213,6 @@ ata_identify_slave(void)
 	}
 	// Extract total 28-bit LBA sectors out of words 60 and 61
 	u32 total_sectors = ((u32)info[61] << 16) | info[60];
-	// stash it in the global
 	kprint(" (", WHITE);
 	kernel_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
 	kprint(" MB)\n", WHITE);
