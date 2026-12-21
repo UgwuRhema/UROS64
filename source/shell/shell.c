@@ -5,6 +5,9 @@
 #include "../filesystem/ata_drv.h"
 #include "../filesystem/nothfs.h"
 #include "../filesystem/virtual_fs.h"
+#include "../devices/devices.h"
+
+extern struct uart_config_t global_uart_config; 
 
 char cmd_buf[CMD_MAX_LEN] = {0};
 size_t cmd_idx = 0;
@@ -88,8 +91,27 @@ execute_command(int argc, char **argv)
             kprint(" cr2=", WHITE); kernel_print_hexadecimal(cr2, PURPLE); kprint("\n", WHITE);
             kprint(" cr3=", WHITE); kernel_print_hexadecimal(cr3, PURPLE);
             kprint(" cr4=", WHITE); kernel_print_hexadecimal(cr4, PURPLE);kprint("\n", WHITE);
-        } else if (info, "uart") {
-            kprint("something\n");
+        } else if (strcmp(info, "uart") == 0) {
+            /*we will now print the global uart config*/
+            struct uart_config_t *c = &global_uart_config;
+            const char *parity = c->parity == UART_PARITY_NONE ? "none" :
+                                 c->parity == UART_PARITY_ODD ? "odd" : "even";
+            kernel_print_log_variable(
+                "UART base=0x%x input_clock=%u Hz baud=%u divisor=%u\n"
+                "  frame: %u data bits, %u stop bit(s), parity=%s\n"
+                "  fifo: enabled=%d trigger=%u  irq: enabled=%d rx=%d out2/rts/dtr=%d\n"
+                "  regs: ier=%x icr=%x fcr=%x mcr=%x",
+                ONLINE,
+                (unsigned)c->base_port, (unsigned)c->input_clock_hz,
+                (unsigned)c->baud_rate, (unsigned)c->divisor,
+                (unsigned)c->data_bits, (unsigned)c->stop_bits, parity,
+                c->fifo_enabled, (unsigned)c->fifo_trigger_level,
+                c->irq_enabled, c->rx_irq_enabled, c->mcr_out2_rts_dtr,
+                (unsigned)c->reg_ier, (unsigned)c->reg_icr,
+                (unsigned)c->reg_fcr, (unsigned)c->reg_mcr);
+            return;
+        } else {
+            kernel_print_log_variable("(UTILS)info: no such object as '%s'", NOT_DONE, info);
             return;
         }
 	} else if (strcmp(cmd, "clear") == 0){
