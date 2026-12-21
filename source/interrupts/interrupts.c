@@ -1,6 +1,7 @@
 #include "interrupts.h"
 #include "handlers.h"
 #include "kernel_apic.h"
+#include "../devices/devices.h"
 
 struct IDT_Entry idt[_IDT_ENTRIES];
 
@@ -17,20 +18,49 @@ enable_pit(uint32_t freq)
 	outb(PIT_CHANNEL0, (uint8_t)((divisor >> 8) & 0xff));
 }
 
+struct uart_config_t global_uart_config;
+
 void
 serial_init(void)
 {
 	/*serial uart initialization*/
-    outb(COM1 + 1, 0x00); /*Disable interrupts*/
-    outb(COM1 + 3, 0x80); /*Enable DLAB*/
-    outb(COM1 + 0, 0x03); /*Set divisor to 3*/
-    outb(COM1 + 1, 0x00);
-    outb(COM1 + 3, 0x03); /*8 bits,no parity,1 stop bit */
-    outb(COM1 + 2, 0xc7); /* Enable FIFO, clear RX/TX FIFOs */
-    outb(COM1 + 4, 0x0b); /* Enable IRQs ,OUT2 bit set */
-    inb(COM1 + 5); /*Read Line Status Register*/
-    inb(COM1 + 0); /*Read Receive Buffer Register*/
-    outb(COM1 + 1, 0x01); /* Enable Received Data Available Interrupt*/
+	global_uart_config.base_port = COM1; /*0x3f8*/
+	global_uart_config.input_clock_hz = 1843200;
+	global_uart_config.baud_rate = 38400;
+	global_uart_config.divisor = (uint16_t)(global_uart_config.input_clock_hz /
+		(16 * global_uart_config.baud_rate)); /*3*/
+	global_uart_config.data_bits = 8;
+	global_uart_config.stop_bits = 1;
+	global_uart_config.parity = UART_PARITY_NONE;
+	global_uart_config.fifo_enabled = 1;
+	global_uart_config.fifo_trigger_level = 14; /* FCR bits 7-6 = 11b */
+	global_uart_config.irq_enabled = 1;
+	global_uart_config.rx_irq_enabled = 1;
+	global_uart_config.mcr_out2_rts_dtr = 1;
+	global_uart_config.reg_ier = 0x01; /*received data available interrupt*/
+	global_uart_config.reg_icr = 0x00; /*not programmed by this driver*/
+	global_uart_config.reg_fcr = 0xc7; /*enable FIFO, clear RX/TX, 14-byte trigger*/
+	global_uart_config.reg_mcr = 0x0b; /*OUT2 + RTS + DTR*/
+	/*line control*/
+	uint8_t lcr = (uint8_t)((global_uart_config.data_bits - 5) & 0x03);
+	if (global_uart_config.stop_bits > 1)
+		lcr |= 0x04;
+	if (global_uart_config.parity != UART_PARITY_NONE)
+	{
+		lcr |= 0x08;
+		if (global_uart_config.parity == UART_PARITY_EVEN)
+			lcr |= 0x10;
+	}
+    outb(global_uart_config.base_port + 1, 0x00); /*Disable interrupts*/
+    outb(global_uart_config.base_port + 3, 0x80); /*Enable DLAB*/
+    outb(global_uart_config.base_port + 0, (uint8_t)(global_uart_config.divisor & 0xff)); /*Set divisor low byte*/
+    outb(global_uart_config.base_port + 1, (uint8_t)((global_uart_config.divisor >> 8) & 0xff)); /*Set divisor high byte*/
+    outb(global_uart_config.base_port + 3, lcr); /*8 bits,no parity,1 stop bit */
+    outb(global_uart_config.base_port + 2, global_uart_config.reg_fcr); /* Enable FIFO, clear RX/TX FIFOs */
+    outb(global_uart_config.base_port + 4, global_uart_config.reg_mcr); /* Enable IRQs ,OUT2 bit set */
+    inb(global_uart_config.base_port + 5); /*Read Line Status Register*/
+    inb(global_uart_config.base_port + 0); /*Read Receive Buffer Register*/
+    outb(global_uart_config.base_port + 1, global_uart_config.reg_ier); /* Enable Received Data Available Interrupt*/
 }
 
 

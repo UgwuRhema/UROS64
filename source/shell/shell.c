@@ -50,40 +50,48 @@ execute_command(int argc, char **argv)
         kprint("          trigger_uo_panic\n", GREEN);
         kprint(" Misc   : puts <text>\n", GREEN);
         kprint(" Tip    : 'finddir' is an alias of 'dir'; 'dir -l <path>' is verbose.\n", BLUE);
-    } else if (argc == 2 && 
-			strcmp(cmd, "info") == 0 && 
-			strcmp(argv[1], "registers") == 0) {
-		uint64_t rax, rbx, rcx, rdx, rsi, rdi, rsp, rbp, rip; /* general purpose registers */
-		uint64_t cr0, cr2, cr3, cr4; /* control registers */
-		/* fixed constraints so reading one register cannot clobber another */
-		__asm__ volatile ("mov %%rax, %0" : "=a"(rax));
-		__asm__ volatile ("mov %%rbx, %0" : "=b"(rbx));
-		__asm__ volatile ("mov %%rcx, %0" : "=c"(rcx));
-		__asm__ volatile ("mov %%rdx, %0" : "=d"(rdx));
-		__asm__ volatile ("mov %%rsi, %0" : "=S"(rsi));
-		__asm__ volatile ("mov %%rdi, %0" : "=D"(rdi));
-		__asm__ volatile ("mov %%rsp, %0" : "=r"(rsp));
-		__asm__ volatile ("mov %%rbp, %0" : "=r"(rbp));
-		__asm__ volatile ("lea 0(%%rip), %0" : "=r"(rip)); /* rip cannot be moved directly */
-		__asm__ volatile ("mov %%cr0, %0" : "=r"(cr0));
-		__asm__ volatile ("mov %%cr2, %0" : "=r"(cr2));
-		__asm__ volatile ("mov %%cr3, %0" : "=r"(cr3));
-		__asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
-		kprint("General Registers:\n", WHITE);
-		kprint(" rax=", WHITE); kernel_print_hexadecimal(rax, PURPLE);
-		kprint(" rbx=", WHITE); kernel_print_hexadecimal(rbx, PURPLE);
-		kprint(" rcx=", WHITE); kernel_print_hexadecimal(rcx, PURPLE);
-		kprint(" rdx=", WHITE); kernel_print_hexadecimal(rdx, PURPLE); kprint("\n", WHITE);
-		kprint(" rsi=", WHITE); kernel_print_hexadecimal(rsi, PURPLE);
-		kprint(" rdi=", WHITE); kernel_print_hexadecimal(rdi, PURPLE); kprint("\n", WHITE);
-		kprint(" rsp=", WHITE); kernel_print_hexadecimal(rsp, PURPLE);
-		kprint(" rbp=", WHITE); kernel_print_hexadecimal(rbp, PURPLE); kprint("\n", WHITE);
-		kprint(" rip=", WHITE); kernel_print_hexadecimal(rip, PURPLE); kprint("\n", WHITE);
-		kprint("Control Registers:\n", WHITE);
-		kprint(" cr0=", WHITE); kernel_print_hexadecimal(cr0, PURPLE);
-		kprint(" cr2=", WHITE); kernel_print_hexadecimal(cr2, PURPLE); kprint("\n", WHITE);
-		kprint(" cr3=", WHITE); kernel_print_hexadecimal(cr3, PURPLE);
-		kprint(" cr4=", WHITE); kernel_print_hexadecimal(cr4, PURPLE); kprint("\n", WHITE);
+    } else if (strcmp(cmd, "info") == 0) {
+	    if (argc < 2) {
+			kprint("Usage: info <object>\n", BLUE);
+			return;
+		}
+        char *info = argv[1];
+        if (strcmp(info, "registers") == 0) {
+            uint64_t rax, rbx, rcx, rdx, rsi, rdi, rsp, rbp, rip; /* general purpose registers */
+            uint64_t cr0, cr2, cr3, cr4; /* control registers */
+            /* fixed constraints so reading one register cannot clobber another */
+            __asm__ volatile ("mov %%rax, %0" : "=a"(rax));
+            __asm__ volatile ("mov %%rbx, %0" : "=b"(rbx));
+            __asm__ volatile ("mov %%rcx, %0" : "=c"(rcx));
+            __asm__ volatile ("mov %%rdx, %0" : "=d"(rdx));
+            __asm__ volatile ("mov %%rsi, %0" : "=S"(rsi));
+            __asm__ volatile ("mov %%rdi, %0" : "=D"(rdi));
+            __asm__ volatile ("mov %%rsp, %0" : "=r"(rsp));
+            __asm__ volatile ("mov %%rbp, %0" : "=r"(rbp));
+            __asm__ volatile ("lea 0(%%rip), %0" : "=r"(rip)); /* rip cannot be moved directly */
+            __asm__ volatile ("mov %%cr0, %0" : "=r"(cr0));
+            __asm__ volatile ("mov %%cr2, %0" : "=r"(cr2));
+            __asm__ volatile ("mov %%cr3, %0" : "=r"(cr3));
+            __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
+            kprint("General Registers:\n", WHITE);
+            kprint(" rax=", WHITE); kernel_print_hexadecimal(rax, PURPLE);
+            kprint(" rbx=", WHITE); kernel_print_hexadecimal(rbx, PURPLE);
+            kprint(" rcx=", WHITE); kernel_print_hexadecimal(rcx, PURPLE);
+            kprint(" rdx=", WHITE); kernel_print_hexadecimal(rdx, PURPLE); kprint("\n", WHITE);
+            kprint(" rsi=", WHITE); kernel_print_hexadecimal(rsi, PURPLE);
+            kprint(" rdi=", WHITE); kernel_print_hexadecimal(rdi, PURPLE); kprint("\n", WHITE);
+            kprint(" rsp=", WHITE); kernel_print_hexadecimal(rsp, PURPLE);
+            kprint(" rbp=", WHITE); kernel_print_hexadecimal(rbp, PURPLE); kprint("\n", WHITE);
+            kprint(" rip=", WHITE); kernel_print_hexadecimal(rip, PURPLE); kprint("\n", WHITE);
+            kprint("Control Registers:\n", WHITE);
+            kprint(" cr0=", WHITE); kernel_print_hexadecimal(cr0, PURPLE);
+            kprint(" cr2=", WHITE); kernel_print_hexadecimal(cr2, PURPLE); kprint("\n", WHITE);
+            kprint(" cr3=", WHITE); kernel_print_hexadecimal(cr3, PURPLE);
+            kprint(" cr4=", WHITE); kernel_print_hexadecimal(cr4, PURPLE);kprint("\n", WHITE);
+        } else if (info, "uart") {
+            kprint("something\n");
+            return;
+        }
 	} else if (strcmp(cmd, "clear") == 0){
         clear_screen();
     } else if (strcmp(cmd, "disk") == 0) {
