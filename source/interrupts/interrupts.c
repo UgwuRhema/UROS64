@@ -20,16 +20,17 @@ enable_pit(uint32_t freq)
 void
 serial_init(void)
 {
-    outb(COM1 + 1, 0x00); /* Disable interrupts */
-    outb(COM1 + 3, 0x80); /* Enable DLAB */
-    outb(COM1 + 0, 0x03); /* Set divisor to 3 (38400 baud) */
+	/*serial uart initialization*/
+    outb(COM1 + 1, 0x00); /*Disable interrupts*/
+    outb(COM1 + 3, 0x80); /*Enable DLAB*/
+    outb(COM1 + 0, 0x03); /*Set divisor to 3*/
     outb(COM1 + 1, 0x00);
-    outb(COM1 + 3, 0x03); /* 8 bits, no parity, 1 stop bit */
+    outb(COM1 + 3, 0x03); /*8 bits,no parity,1 stop bit */
     outb(COM1 + 2, 0xc7); /* Enable FIFO, clear RX/TX FIFOs */
     outb(COM1 + 4, 0x0b); /* Enable IRQs ,OUT2 bit set */
-    inb(COM1 + 5); /* Read Line Status Register */
-    inb(COM1 + 0); /* Read Receive Buffer Register */
-    outb(COM1 + 1, 0x01); /* Enable Received Data Available Interrupt */
+    inb(COM1 + 5); /*Read Line Status Register*/
+    inb(COM1 + 0); /*Read Receive Buffer Register*/
+    outb(COM1 + 1, 0x01); /* Enable Received Data Available Interrupt*/
 }
 
 

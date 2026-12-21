@@ -429,6 +429,7 @@ com1_handler(void *frame)
 		actual_char = '\n';
 	else if (serial_char ==0x7f)
 		actual_char = '\b';
+	else actual_char = (char)serial_char;
 	/* TODO: get this byte to the shell (it already has a queue) without
 	 * losing the FIFO's leftovers, and let the terminal see what it types. */
     buffer_push(actual_char);
