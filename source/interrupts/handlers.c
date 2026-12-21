@@ -428,10 +428,14 @@ void
 com1_handler(void *frame)
 {
 	struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
-	(void)int_frame;
-	
-	uint8_t serial_char = inb(COM1);
-	(void)serial_char;
+    (void)int_frame; /*useless*/
+    uint8_t serial_char = inb(COM1);
+	char actual_char = 0x0;
+	if (serial_char == (uint8_t)'\r')
+		actual_char = '\n';
+	else if (serial_char ==0x7f)
+		actual_char = '\b';
+    buffer_push(actual_char);
 	//i want to be able to write via the serial
 	//so i would comment this out
 	//kprint("COM1 activity!\n", WHITE);
