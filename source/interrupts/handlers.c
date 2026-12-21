@@ -1,6 +1,7 @@
 #define ISR_STUB_IMPLEMENTATION /* emit the isr_stub_* bodies here (once) */
 #include "handlers.h"
 #include "kernel_apic.h"
+#include "../shell/shell.h"
 
 void
 panic_execption(const char *title, uint8_t vector, struct interrupt_frame *frame, uint64_t additional_info)
@@ -431,7 +432,9 @@ com1_handler(void *frame)
 	
 	uint8_t serial_char = inb(COM1);
 	(void)serial_char;
-	kprint("COM1 activity!\n", WHITE);
+	//i want to be able to write via the serial
+	//so i would comment this out
+	//kprint("COM1 activity!\n", WHITE);
 	lapic_eoi();
 }
 
