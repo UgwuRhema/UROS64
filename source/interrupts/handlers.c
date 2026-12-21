@@ -435,6 +435,8 @@ com1_handler(void *frame)
 		actual_char = '\n';
 	else if (serial_char ==0x7f)
 		actual_char = '\b';
+	/* TODO: get this byte to the shell (it already has a queue) without
+	 * losing the FIFO's leftovers, and let the terminal see what it types. */
     buffer_push(actual_char);
 	//i want to be able to write via the serial
 	//so i would comment this out
