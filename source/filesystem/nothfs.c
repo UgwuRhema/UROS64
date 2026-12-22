@@ -97,6 +97,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		return -1;
 	}
 	uint8_t *text = kernel_heap_malloc(sec_size);
+    if (!text) return -1;
 	memset(text, 0, sec_size);
 	memcpy((void *)text, buffer, size);
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
@@ -125,7 +126,8 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		return -1;
 	}
 	struct nothfs_dirent_t *pdir= (struct nothfs_dirent_t *)buf;
-	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
+	int found = 0;
+    for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
 	{
 		if (pdir[i].attr == 0)
 			continue;
@@ -135,6 +137,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 			continue;
 		if (string_compare_count((char *)pdir[i].name, file->node->name, NOTHFS_NAME_LEN) == 0)
 		{
+            found = 1;
 			/*aha now we finally go it, now we just edit the on-disk dirent*/
 			pdir[i].size = size;
 			pdir[i].datetime = 0; /*i dont have that yet*/
@@ -149,6 +152,14 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 			break;
 		}
 	}
+    if (!found)
+    {
+        kernel_print_log_variable("noth_write: couldn't find %s\n",
+                                  NOT_DONE, file->node->name);
+        kernel_heap_free(buf);
+        kernel_heap_free(text);
+        return -1;
+    }
 	file->node->size = size;
 	kernel_heap_free(buf);
 	kernel_heap_free(text);
