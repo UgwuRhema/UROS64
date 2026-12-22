@@ -632,7 +632,9 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		nn->size = dirent[i].size;
 		nn->ops = &nothfs_ops;
         nn->parent_clus = parent_start_clus;
-        memcpy(nn->name, name, strlen(name));
+        memset(nn->name, 0, NOTHFS_NAME_LEN);
+        memcpy(nn->name, name, strlen(name) + 1);
+        nn->name[strlen(name)] = '\0'; /*needed?*/
 		nn->fs_data = (void *)(uintptr_t)clus; /*let me just use the clus directly*/
 		kernel_heap_free(buffer);
 		return nn;
