@@ -87,6 +87,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	}
 	if (!nothfs_root.dev) return -1;
 	uint64_t clus = (uint64_t)(uintptr_t)file->node->fs_data;
+    if (clus == 0 || clus == UINT64_MAX) return -1;
 	uint64_t lba = nothfs_root.volume_start_lba + clus; /*get the file's data cluster LBA*/
 	uint32_t sec_size = nothfs_root.superblock.sector_size;
 	if (sec_size == 0)
@@ -107,9 +108,11 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		return -1;
 	}
-	file->offset = 0;
+    /*apparently i think this shouldn't be here*/
+	//file->offset = 0;
 	uint64_t p_clus = file->node->parent_clus;
-	uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	if (p_clus == 0 || p_clus == UINT64_MAX) return -1;
+    uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
 	if (!buf) {
 		kernel_heap_free(text);
 		return -1;
