@@ -74,21 +74,24 @@ noth_filesystem_mount(struct block_device *dev)
 }
 
 /*return neg1 on error*/
-/*writes only one sector and overwrites the content of the files
- * each time*/
+/*writes one sector of the file, starting at file->offset*/
 int
 noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
-	/*just a dummy write function , will implement further on this*/
-	if (!file || !buffer || !file->node || size == 0) return -1;
-	if (file->node->flags != VFS_FILE) {
+	if (!file || !file->node || !buffer || size == 0)
+		return -1;
+	if (file->node->flags != VFS_FILE)
+	{
 		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
 		return -1;
 	}
-	if (!nothfs_root.dev) return -1;
+	if (!nothfs_root.dev)
+		return -1;
+	/*the node's cluster must be a real data cluster,0  is the superblock
+	 *and UINT64_MAX is what the allocator returns when the disk is full*/
 	uint64_t clus = (uint64_t)(uintptr_t)file->node->fs_data;
-    if (clus == 0 || clus == UINT64_MAX) return -1;
-	uint64_t lba = nothfs_root.volume_start_lba + clus; /*get the file's data cluster LBA*/
+	if (clus == 0 || clus == UINT64_MAX)
+		return -1;
 	uint32_t sec_size = nothfs_root.superblock.sector_size;
 	if (sec_size == 0)
 		sec_size = NOTHFS_SECTOR_SIZE;
@@ -97,40 +100,40 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
 		return -1;
 	}
-	uint8_t *text = kernel_heap_malloc(sec_size);
-    if (!text) return -1;
-	memset(text, 0, sec_size);
-	memcpy((void *)text, buffer, size);
-	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
+	/*only the first sector is supported for now, and one write may not
+	 *cross a sector boundary (that would need a loop)*/
+	uint64_t byte_offset = file->offset % sec_size;
+	if (file->offset / sec_size != 0 || byte_offset + size > sec_size)
 	{
-		/*cheeky*/
-		kernel_print_log_variable("noth_filesystem_write: couldn't write to file %s", NOT_DONE, file->node->name);
-		kernel_heap_free(text);
+		kernel_print_log_variable("noth_filesystem_write: write out of range", NOT_DONE);
 		return -1;
 	}
-    /*apparently i think this shouldn't be here*/
-	//file->offset = 0;
+	uint64_t lba = nothfs_root.volume_start_lba + clus;
+	/*bounded NUL terminated copy of the node name: the name field is not
+	 *guaranteed to be terminated (create uses a plain memcpy), and
+	 *string_compare_count() walks s1 until a NUL*/
+	char node_name[NOTHFS_NAME_LEN];
+	memset(node_name, 0, sizeof(node_name));
+	memcpy(node_name, file->node->name, NOTHFS_NAME_LEN - 1);
+	/*find the dirent before touching the disk: if it is missing there is
+	 *no point writing data no directory entry would describe*/
 	uint64_t p_clus = file->node->parent_clus;
-	if (p_clus == 0 || p_clus == UINT64_MAX) return -1;
-    uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
-	if (!buf) {
-		kernel_heap_free(text);
+	if (p_clus == 0 || p_clus == UINT64_MAX)
 		return -1;
-	}
-	memset(buf, 0, NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
-	/*okay we now read from disk, this is the LBA the file/dirent is located at*/
 	uint64_t file_dirent_lba = nothfs_root.volume_start_lba + p_clus;
+	uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * sec_size);
+	if (!buf)
+		return -1;
 	if (nothfs_root.dev->read(nothfs_root.dev, file_dirent_lba,
 				NOTHFS_DIR_SECTORS, buf) != 0)
 	{
 		kernel_print_log_variable("noth_write: failed to read file's parent directory", NOT_DONE);
 		kernel_heap_free(buf);
-		kernel_heap_free(text);
 		return -1;
 	}
-	struct nothfs_dirent_t *pdir= (struct nothfs_dirent_t *)buf;
-	int found = 0;
-    for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
+	struct nothfs_dirent_t *pdir = (struct nothfs_dirent_t *)buf;
+	int slot = -1;
+	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * sec_size) / sizeof(struct nothfs_dirent_t)); ++i)
 	{
 		if (pdir[i].attr == 0)
 			continue;
@@ -138,35 +141,68 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 			continue;
 		if (pdir[i].attr & NOTHFS_ATTR_DIR)
 			continue;
-		if (string_compare_count((char *)pdir[i].name, file->node->name, NOTHFS_NAME_LEN) == 0)
+		if (string_compare_count((char *)pdir[i].name, node_name, NOTHFS_NAME_LEN) == 0)
 		{
-            found = 1;
-			/*aha now we finally go it, now we just edit the on-disk dirent*/
-			pdir[i].size = size;
-			pdir[i].datetime = 0; /*i dont have that yet*/
-			if (nothfs_root.dev->write(nothfs_root.dev, file_dirent_lba,
-						NOTHFS_DIR_SECTORS, buf) != 0) {
-				kernel_print_log_variable("noth_write: failed to write back info of %s to parent directory", NOT_DONE,
-						file->node->name);
-				kernel_heap_free(buf);
-				kernel_heap_free(text);
-				return -1;
-			}
+			slot = i;
 			break;
 		}
 	}
-    if (!found)
-    {
-        kernel_print_log_variable("noth_write: couldn't find %s\n",
-                                  NOT_DONE, file->node->name);
-        kernel_heap_free(buf);
-        kernel_heap_free(text);
-        return -1;
-    }
-	file->node->size = size;
-	kernel_heap_free(buf);
+	if (slot < 0)
+	{
+		kernel_print_log_variable("noth_write: couldn't find %s", NOT_DONE, node_name);
+		kernel_heap_free(buf);
+		return -1;
+	}
+	/*read-modify-write the data sector. old_text is kept so the sector
+	 *can be put back if the dirent update below fails*/
+	uint8_t *text = kernel_heap_malloc(sec_size);
+	uint8_t *old_text = kernel_heap_malloc(sec_size);
+	if (!text || !old_text)
+	{
+		kernel_heap_free(text);
+		kernel_heap_free(old_text);
+		kernel_heap_free(buf);
+		return -1;
+	}
+	if (nothfs_root.dev->read(nothfs_root.dev, lba, 1, old_text) != 0)
+	{
+		kernel_heap_free(text);
+		kernel_heap_free(old_text);
+		kernel_heap_free(buf);
+		return -1;
+	}
+	memcpy(text, old_text, sec_size);
+	memcpy(text + byte_offset, buffer, size);
+	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
+	{
+		kernel_print_log_variable("noth_filesystem_write: couldn't write to file %s", NOT_DONE, node_name);
+		kernel_heap_free(text);
+		kernel_heap_free(old_text);
+		kernel_heap_free(buf);
+		return -1;
+	}
+	uint64_t new_size = byte_offset + size;
+	pdir[slot].size = new_size;
+	pdir[slot].datetime = 0; /*no clock yet*/
+	if (nothfs_root.dev->write(nothfs_root.dev, file_dirent_lba,
+				NOTHFS_DIR_SECTORS, buf) != 0)
+	{
+		kernel_print_log_variable("noth_write: failed to write dirent of %s, restoring data", NOT_DONE, node_name);
+		/*best effort rollback, undo the data write so the dirent still
+		 *describes what is really on disk*/
+		if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, old_text) != 0)
+			kernel_print_log_variable("noth_write: rollback of %s failed too", NOT_DONE, node_name);
+		kernel_heap_free(text);
+		kernel_heap_free(old_text);
+		kernel_heap_free(buf);
+		return -1;
+	}
+	file->node->size = new_size;
+	file->offset = byte_offset + size; /*advance not reset*/
 	kernel_heap_free(text);
-	return size;
+	kernel_heap_free(old_text);
+	kernel_heap_free(buf);
+	return (int)size;
 }
 
 uint64_t
