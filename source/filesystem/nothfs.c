@@ -598,7 +598,11 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
 		kernel_string_copy_count((char *)dirent[i].name, name, NOTHFS_NAME_LEN);
 		dirent[i].clus = clus;
-		dirent[i].size = 0;
+		if (flags & NOTHFS_ATTR_DIR)
+			dirent[i].size = NOTHFS_DIR_SECTORS * 
+				nothfs_root.superblock.sector_size; /*my filesystem block size*/
+		else
+			dirent[i].size = 0;
 		dirent[i].datetime = 0; /*for now*/
 		/*how do we just write back to disk?*/
 		if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)

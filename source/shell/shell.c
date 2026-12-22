@@ -110,7 +110,7 @@ execute_command(int argc, char **argv)
                 (unsigned)c->reg_ier, (unsigned)c->reg_icr,
                 (unsigned)c->reg_fcr, (unsigned)c->reg_mcr);
             return;
-        } else if (strcmp(cmd, "cpu") == 0) {
+        } else if (strcmp(info, "cpu") == 0) {
             char *str = "cpuinfo";
             execute_command(1, &str); /*how do recursive functions operate*/
         } else {
