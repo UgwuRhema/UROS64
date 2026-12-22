@@ -668,14 +668,6 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 		return 1;
 	}
 	uint64_t number_of_sec = 0;
-	if (dir->flags == VFS_DIR)
-		number_of_sec = NOTHFS_DIR_SECTORS;
-	else if (dir->flags == VFS_FILE)
-		number_of_sec = 1; /*for now!*/
-	else {
-		kprint("unknown node type\n", PURPLE);
-        return 1;
-	}
 	dirent = (struct nothfs_dirent_t *)buffer;
 	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
 	{
@@ -686,6 +678,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			continue; /*yeah*/
         if(string_compare_count((char *)dirent[i].name, file_name, NOTHFS_NAME_LEN) == 0)
         {
+            number_of_sec = (dirent[i].attr & NOTHFS_ATTR_DIR) ? NOTHFS_DIR_SECTORS : 1;
 			//this is rubbish
             //if (dirent[i].attr & NOTHFS_ATTR_DIR)
 			//{
