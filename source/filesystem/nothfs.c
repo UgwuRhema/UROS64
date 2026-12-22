@@ -634,6 +634,7 @@ int
 noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 {
 	if (!file_name) return 1;
+    if (!nothfs_root.dev) return 1;
 	struct nothfs_dirent_t *dirent;
 	uint64_t parent_start_clus = 0;
 	if (!dir) parent_start_clus = nothfs_root.superblock.root_start;
@@ -641,7 +642,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 	/*uint64_t, matching blockdev; don't truncate to 32 bits*/
 	uint64_t lba = nothfs_root.volume_start_lba + parent_start_clus;
 	/*we now need the buffer*/
-	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
 	if (!buffer) return 1;
 	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 	{
@@ -683,16 +684,15 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			//		return 1;
 			//	}
 			//}
-			/*now we delete if for a normal file*/
-			/*set it's attribute to deleted*/
+			/*we only set it's attribute to deleted*/
 			dirent[i].attr = NOTHFS_ATTR_DELETED;
 			/*saving the cluster*/
 			uint64_t some_clus = dirent[i].clus;
-			dirent[i].clus = 0;
+			//dirent[i].clus = 0;
 			/*zero the name*/
-			memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
-			dirent[i].size = 0;
-			dirent[i].datetime = 0;
+			//memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
+			//dirent[i].size = 0;
+			//dirent[i].datetime = 0;
 			/*that is all, now we write back to disk*/
 			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 			{
