@@ -110,6 +110,9 @@ execute_command(int argc, char **argv)
                 (unsigned)c->reg_ier, (unsigned)c->reg_icr,
                 (unsigned)c->reg_fcr, (unsigned)c->reg_mcr);
             return;
+        } else if (strcmp(cmd, "cpu") == 0) {
+            char *str = "cpuinfo";
+            execute_command(1, &str); /*how do recursive functions operate*/
         } else {
             kernel_print_log_variable("(UTILS)info: no such object as '%s'", NOT_DONE, info);
             return;
@@ -392,6 +395,7 @@ execute_command(int argc, char **argv)
 		kprint(brand, GREEN); kprint("\n", WHITE);
 		kprint(" CPU Cores: ", WHITE); kernel_print_number((uint64_t)get_cpu_cores(), GREEN);
 		kprint("\n", WHITE);
+		return;
 	} else if (strcmp(cmd, "mkfile") == 0) {
 		if (argc < 2)
 		{
