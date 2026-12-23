@@ -134,8 +134,7 @@ execute_command(int argc, char **argv)
 		kernel_heap_get_usage(&heap);
 		struct block_device *disk = block_device_get_primary();
         kernel_print_log_variable("OS: UROS (Unrestricted Runtime Operating System) ", ONLINE);
-        kernel_print_log_variable("Kernel: UROS KERNEL(uroskrnl.ubin/uroskrnl) ", ONLINE);
-		kprint(" Version: v0.01\n", WHITE);
+        kernel_print_log_variable("Kernel: uroskrnl-0.1\n", ONLINE);
 		kprint(" Uptime: ", WHITE); 
 		kernel_print_number(hours, GREEN); kprint("h ", WHITE);
 		kernel_print_number(minutes, GREEN); kprint("m ", WHITE);
