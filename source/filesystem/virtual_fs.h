@@ -16,6 +16,7 @@ struct vfs_ops_t
 	struct vfs_node_t *(*create)(struct vfs_node_t *, const char *, uint16_t);
 	/*find a file by name and return a new node if found*/
 	struct vfs_node_t *(*lookup)(struct vfs_node_t *, const char *);
+	int (*write)(struct vfs_file_t *, void *, uint64_t);	
 	int (*delete)(struct vfs_node_t *, const char *);
 };
 
@@ -39,7 +40,7 @@ struct vfs_file_t
 } __attribute__((packed));
 
 /*important externs*/
-extern struct vfs_node_t *vfs_root; /*does this really extern?*/
+extern struct vfs_node_t *vfs_root;
 extern int vfs_init(void);
 extern struct vfs_node_t *vfs_create_path(const char *, uint16_t);
 extern int virtual_filesystem_open(const char *, struct vfs_file_t *);
@@ -47,5 +48,6 @@ extern struct vfs_node_t * virtual_filesystem_create(struct vfs_node_t *, const 
                                       uint16_t);
 extern int virtual_filesystem_read(struct vfs_file_t *, void *, uint64_t);
 extern void virtual_filesystem_close(struct vfs_file_t *);
+extern int vfilesystem_delete(struct vfs_node_t *, const char *, int mode);
 
 #endif

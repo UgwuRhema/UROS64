@@ -12,6 +12,7 @@ struct vfs_ops_t nothfs_ops = {
 	.lookup = &noth_filesystem_lookup,
 	.read = &noth_filesystem_read,
     .create = &noth_filesystem_create,
+	.write = &noth_filesystem_write,
 	.delete = &noth_filesystem_delete,
 };
 
@@ -745,6 +746,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
                         return 1;
                     }
                 }
+				kernel_heap_free(temp_buffer);
             }
             /*we only set it's attribute to deleted*/
 			dirent[i].attr |= NOTHFS_ATTR_DELETED; /*we could want recoverablilty*/
@@ -768,7 +770,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			return 0; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
-	/*means we didn't find the file*/	
+	/*means we didn't find the file*/
 	kernel_heap_free(buffer);
 	return 1;
 }
