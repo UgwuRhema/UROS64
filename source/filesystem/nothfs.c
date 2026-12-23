@@ -714,26 +714,32 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			continue; /*yeah*/
         if(string_compare_count((char *)dirent[i].name, file_name, NOTHFS_NAME_LEN) == 0)
         {
+			uint64_t some_clus = dirent[i].clus;
             number_of_sec = (dirent[i].attr & NOTHFS_ATTR_DIR) ? NOTHFS_DIR_SECTORS : 1;
-			//this is rubbish
-            //if (dirent[i].attr & NOTHFS_ATTR_DIR)
-			//{
-			//	/*we want to get the vfs_node, before deleting the directory so we can go to*/
-			//	uint8_t a_buffer[NOTHFS_DIR_SECTORS];
-			//	memset(a_buffer, 0, sizeof(a_buffer));
-			//	uint64_t lba2 = nothfs_root.volume_start_lba + dirent[i].clus;
-			//	if (nothfs_root.dev->write(nothfs_root.dev, lba2, NOTHFS_DIR_SECTORS, a_buffer) != 0)
-			//	{
-			//		kernel_print_log_variable("noth_filesystem_delete: couldn't delete contents of %s", NOT_DONE, 
-			//				(char *)dirent[i].name);
-			//		kernel_heap_free(buffer);
-			//		return 1;
-			//	}
-			//}
-			/*we only set it's attribute to deleted*/
+            if (dirent[i].attr & NOTHFS_ATTR_DIR) {
+                /*we read it's directories*/
+                uint8_t *temp_buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+                if (!temp_buffer)
+                {
+                    break;
+                }
+                struct nothfs_dirent_t *temp_dirent = (struct nothfs_dirent_t *)temp_buffer;
+                for (int j = 0; j < (int)(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size); ++j)
+                {
+                    if (temp_dirent[j].attr != 0 || !(temp_dirent[j].attr & NOTHFS_ATTR_DELETED))
+                    {
+                        /*there exists directories? we do not delete for now*/
+                        kernel_heap_free(temp_buffer);
+                        kernel_heap_free(buffer);
+                        kernel_print_log_variable("noth_delete: directory %s is not empty, cannot delete",
+                            NOT_DONE, file_name);
+                        return 1;
+                    }
+                }
+            }
+            /*we only set it's attribute to deleted*/
 			dirent[i].attr |= NOTHFS_ATTR_DELETED; /*we could want recoverablilty*/
 			/*saving the cluster*/
-			uint64_t some_clus = dirent[i].clus;
 			//dirent[i].clus = 0;
 			/*zero the name*/
 			//memset(dirent[i].name, 0, NOTHFS_NAME_LEN);
