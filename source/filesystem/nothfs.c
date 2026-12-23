@@ -688,7 +688,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 	if (!file_name) return 1;
     if (!nothfs_root.dev) return 1;
 	struct nothfs_dirent_t *dirent;
-    if (dir && dir->flags == VFS_DIR) return 1;
+    //if (dir && dir->flags == VFS_DIR) return 1;
 	uint64_t parent_start_clus = 0;
 	if (!dir) parent_start_clus = nothfs_root.superblock.root_start;
 	else parent_start_clus = (uint64_t)(uintptr_t)dir->fs_data;
