@@ -720,9 +720,10 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
             if (dirent[i].attr & NOTHFS_ATTR_DIR) {
                 /*we read it's directories*/
 				uint64_t dirent_lba = nothfs_root.volume_start_lba + some_clus;
-                uint8_t *temp_buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
+                uint8_t *temp_buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
                 if (!temp_buffer)
                     break;
+                memset(temp_buffer, 0, sizeof(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size));
                 if (nothfs_root.dev->read(nothfs_root.dev, dirent_lba, 
 							NOTHFS_DIR_SECTORS, temp_buffer) != 0)
 				{
