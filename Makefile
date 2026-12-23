@@ -135,9 +135,9 @@ k:
 	$(MAKE) -C . load
 
 max:
-	$(MAKE) kernel
-	$(MAKE) load
-	$(MAKE) q
+	$(MAKE) -C . kernel
+	$(MAKE) -C . load
+	$(MAKE) -C . q
 
 q:
 	qemu-system-x86_64 \
@@ -145,10 +145,10 @@ q:
 		-drive format=raw,file=$(IMG),if=ide \
 		-m 1.5G \
 		-smp 4 \
-		-cpu Skylake-Server-v5 \
+		-cpu EPYC \
 		-machine pc,pcspk-audiodev=snd0 \
 		-audiodev alsa,id=snd0 \
-		-display curses \
+		-display gtk \
 		-vga std \
 		-serial stdio \
 		2> /dev/null
@@ -170,46 +170,8 @@ qtmp:
 		-vga std \
 		-serial stdio \
 		2> /dev/null	
-
-q2:
-	qemu-system-x86_64 \
-		-boot order=a \
-		-drive format=raw,file=$(IMG),if=ide \
-		-m 512M \
-		-smp 2 \
-		-cpu Opteron_G2 \
-		-machine pc,pcspk-audiodev=snd0 \
-		-audiodev alsa,id=snd0 \
-		-display gtk,gl=on \
-		-vga std \
-		-monitor stdio
-
-qng:
-	qemu-system-x86_64 \
-		-boot order=a \
-		-drive format=raw,file=$(IMG),if=ide \
-		-m 512M \
-		-smp 2 \
-		-cpu Opteron_G2 \
-		-machine pc,pcspk-audiodev=snd0 \
-		-audiodev alsa,id=snd0 \
-		-nographic \
-		-vga none \
-
-
-qemu-f:
-	qemu-system-x86_64 \
-		-boot order=a \
-		-drive format=raw,file=$(IMG),if=ide \
-		-m 512M \
-		-smp 2 \
-		-cpu Opteron_G2 \
-		-machine pc,pcspk-audiodev=snd0 \
-		-audiodev alsa,id=snd0 \
-		-display gtk,full-screen=on \
-		-vga std \
-		-serial stdio \
-
+#for kernel debugging 
+#understand
 gdb:
 	qemu-system-x86_64 \
 		-s \
