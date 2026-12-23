@@ -731,9 +731,11 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 					break;
 				}
 				struct nothfs_dirent_t *temp_dirent = (struct nothfs_dirent_t *)temp_buffer;
-                for (int j = 0; j < (int)(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size); ++j)
+                for (int j = 0;
+                 	j < (int)((NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size) / sizeof(struct nothfs_dirent_t)); ++j)
                 {
-                    if (temp_dirent[j].attr != 0 || !(temp_dirent[j].attr & NOTHFS_ATTR_DELETED))
+					/*if the dirent is neither not one or deleted, we do not proceed*/	
+                    if (temp_dirent[j].attr != 0 && !(temp_dirent[j].attr & NOTHFS_ATTR_DELETED))
                     {
                         /*there exists directories? we do not delete for now*/
                         kernel_heap_free(temp_buffer);
