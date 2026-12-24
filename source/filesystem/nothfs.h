@@ -71,6 +71,14 @@ extern uint8_t *nothfs_bitmap;
 extern uint64_t nothfs_alloc_sector(void);
 extern void nothfs_free_sector(uint64_t sector);
 
+enum nothfs_ret_err
+{
+    N_OK,
+    N_MALLOC_FAIL,
+    N_BAD_DEVICE, /*for the blockdevice*/
+    /*i'll be back*/
+};
+
 /*important pre-definitions*/
 struct vfs_file_t;
 struct vfs_node_t;
