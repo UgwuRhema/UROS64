@@ -43,9 +43,7 @@ vfs_create_path(const char *path, uint16_t flags)
         kernel_heap_free(dir);
         return NULL;
     }
-
     kernel_heap_free(dir);
-
     struct vfs_node_t *new_node = virtual_filesystem_create(parent_file.node, tmp_filename, flags);
     if (!new_node) {
         virtual_filesystem_close(&parent_file);
@@ -75,10 +73,18 @@ virtual_filesystem_open(const char *path, struct vfs_file_t *file)
 		char component[NOTHFS_NAME_LEN];
 		size_t len = (size_t)(end - ptr);
 		if (len >= NOTHFS_NAME_LEN)/*not a valid nothfs filename, too long!*/
+		{
+			if (found != vfs_root)
+				kernel_heap_free(found);
 			return -N_BOUNDS_CHECK;
+		}
 		if (found->flags != VFS_DIR) /*if the current is not a directory...trying to
 		descend into a file!! Not normal behaviour*/
+		{
+			if (found != vfs_root)
+				kernel_heap_free(found);
 			return -N_ERR;
+		}
 		memcpy(component, ptr, len);
 		component[len] = '\0';
 		struct vfs_node_t *next = found->ops->lookup(found, component);

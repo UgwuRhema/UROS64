@@ -414,7 +414,7 @@ execute_command(int argc, char **argv)
 			}
 			/*for now mkfile only creates a file in the root directory*/
 			/*first let's find out if the file exists*/
-			struct vfs_node_t *found;
+			struct vfs_node_t *found = NULL;
 			if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
 				kernel_print_log_variable("(UTILS)mkfile: file exists.", NOT_DONE);
 				kernel_heap_free(found);
@@ -424,12 +424,10 @@ execute_command(int argc, char **argv)
 			if (!nn)
 			{
 				kernel_print_log_variable("(UTILS)mkfile: failed to make %s", NOT_DONE, filename);
-				kernel_heap_free(found);
 				return;
 			}
 			/*what do i actually do? do i need a virtual_filesystem_create first?*/
 			kernel_heap_free(nn);
-			kernel_heap_free(found);
 		}
 	} else if (strcmp(cmd, "makedir") == 0) {
 		if (argc < 2)
@@ -448,7 +446,7 @@ execute_command(int argc, char **argv)
 				kernel_print_log_variable("(UTILS)makedir: filename too long.", NOT_DONE);
 				return;
 			}
-			struct vfs_node_t *found;
+			struct vfs_node_t *found = NULL;
 			if ((found = vfs_root->ops->lookup(vfs_root, filename)) != NULL){
 				kernel_print_log_variable("(UTILS)makedir: file exists.", NOT_DONE);
 				kernel_heap_free(found);
@@ -458,11 +456,9 @@ execute_command(int argc, char **argv)
 	        if (!nn)
 	        {
 	            kernel_print_log_variable("(UTILS)makedir: failed to make %s", NOT_DONE, filename);
-	            kernel_heap_free(found);
 	            return;
 	        }
 			kernel_heap_free(nn);
-			kernel_heap_free(found);
 		}
 	} else if (strcmp(cmd, "finddir") == 0 || strcmp(cmd, "dir") == 0){
 	    /*okay let's carry out a normal test*/
