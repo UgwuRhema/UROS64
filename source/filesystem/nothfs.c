@@ -25,22 +25,22 @@ uint8_t *nothfs_bitmap;
 /*size of the allocation backing nothfs_bitmap, so a remount can reuse it*/
 static uint64_t nothfs_bitmap_size = 0;
 
-enum nothfs_ret_err /*-1 on device error, 1 on signature error so we can distinguish*/
+int /*N_OK (0) on success, -N_* (negative enum ret_err) on failure*/
 noth_filesystem_mount(struct block_device *dev)
 {
 	if (!dev)
-		return N_BAD_DEVICE;
+		return -N_BAD_DEVICE;
 	struct nothfs_superblock sb;
 	/*since the superblock was written to LBA256*/
 	if (dev->read(dev, NOTHFS_VOLUME_LBA, 1, (uint8_t *)&sb) != 0)
-		return N_READ_WRITE_FAIL;
-    if (sb.sector_size != 512) return N_BAD; //unsupported
+		return -N_READ_FAIL;
+    if (sb.sector_size != 512) return -N_BOUNDS_CHECK; //unsupported
 	if (strcmp((char *)sb.signature, "NOTHFS") != 0)
-		return N_BAD;
+		return -N_ERR;
 	/*the bitmap size is dictated by the on-disk superblock*/
 	uint64_t bitmap_size = (uint64_t)dev->sector_size * sb.bitmap_sectors;
 	if (bitmap_size == 0)
-		return N_BAD;
+		return -N_BOUNDS_CHECK;
 	nothfs_root.dev = dev;
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
@@ -51,7 +51,7 @@ noth_filesystem_mount(struct block_device *dev)
 	if (!buf || nothfs_bitmap_size < bitmap_size) {
 		buf = (uint8_t *)kernel_heap_malloc(bitmap_size);
 		if (!buf)
-			return N_MALLOC_FAIL;
+			return -N_MALLOC_FAIL;
 		memset(buf, 0, bitmap_size);
 		allocated = 1;
 	}
@@ -62,7 +62,7 @@ noth_filesystem_mount(struct block_device *dev)
 		/*only free a buffer we just allocated; a reused bitmap stays valid*/
 		if (allocated)
 			kernel_heap_free(buf);
-		return N_READ_WRITE_FAIL;
+		return -N_READ_FAIL;
 	}
 	if (allocated) {
 		/*the old bitmap, if any, was too small*/
@@ -74,32 +74,32 @@ noth_filesystem_mount(struct block_device *dev)
 	return N_OK;/*success*/
 }
 
-/*return neg1 on error*/
+/*returns bytes written on success, -N_* on error*/
 /*writes one sector of the file, starting at file->offset*/
 int
 noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
 	if (!file || !file->node || !buffer || size == 0)
-		return -1;
+		return -N_ERR;
 	if (file->node->flags != VFS_FILE)
 	{
 		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
-		return -1;
+		return -N_ERR;
 	}
 	if (!nothfs_root.dev)
-		return -1;
+		return -N_BAD_DEVICE;
 	/*the node's cluster must be a real data cluster,0  is the superblock
 	 *and UINT64_MAX is what the allocator returns when the disk is full*/
 	uint64_t clus = (uint64_t)(uintptr_t)file->node->fs_data;
 	if (clus == 0 || clus == UINT64_MAX)
-		return -1;
+		return -N_BOUNDS_CHECK;
 	uint32_t sec_size = nothfs_root.superblock.sector_size;
 	if (sec_size == 0)
 		sec_size = NOTHFS_SECTOR_SIZE;
 	if (size > sec_size)
 	{
 		kernel_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
-		return -1;
+		return -N_BOUNDS_CHECK;
 	}
 	/*only the first sector is supported for now, and one write may not
 	 *cross a sector boundary (that would need a loop)*/
@@ -107,7 +107,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	if (file->offset / sec_size != 0 || byte_offset + size > sec_size)
 	{
 		kernel_print_log_variable("noth_filesystem_write: write out of range", NOT_DONE);
-		return -1;
+		return -N_BOUNDS_CHECK;
 	}
 	uint64_t lba = nothfs_root.volume_start_lba + clus;
 	/*bounded NUL terminated copy of the node name: the name field is not
@@ -120,17 +120,17 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	 *no point writing data no directory entry would describe*/
 	uint64_t p_clus = file->node->parent_clus;
 	if (p_clus == 0 || p_clus == UINT64_MAX)
-		return -1;
+		return -N_BOUNDS_CHECK;
 	uint64_t file_dirent_lba = nothfs_root.volume_start_lba + p_clus;
 	uint8_t *buf = kernel_heap_malloc(NOTHFS_DIR_SECTORS * sec_size);
 	if (!buf)
-		return -1;
+		return -N_MALLOC_FAIL;
 	if (nothfs_root.dev->read(nothfs_root.dev, file_dirent_lba,
 				NOTHFS_DIR_SECTORS, buf) != 0)
 	{
 		kernel_print_log_variable("noth_write: failed to read file's parent directory", NOT_DONE);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_READ_FAIL;
 	}
 	struct nothfs_dirent_t *pdir = (struct nothfs_dirent_t *)buf;
 	int slot = -1;
@@ -152,7 +152,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	{
 		kernel_print_log_variable("noth_write: couldn't find %s", NOT_DONE, node_name);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_ERR;
 	}
 	/*read-modify-write the data sector. old_text is kept so the sector
 	 *can be put back if the dirent update below fails*/
@@ -163,14 +163,14 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_MALLOC_FAIL;
 	}
 	if (nothfs_root.dev->read(nothfs_root.dev, lba, 1, old_text) != 0)
 	{
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_READ_FAIL;
 	}
 	memcpy(text, old_text, sec_size);
 	memcpy(text + byte_offset, buffer, size);
@@ -180,7 +180,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_WRITE_FAIL;
 	}
 	uint64_t new_size = byte_offset + size;
 	pdir[slot].size = new_size;
@@ -196,7 +196,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
-		return -1;
+		return -N_WRITE_FAIL;
 	}
 	file->node->size = new_size;
 	file->offset = byte_offset + size; /*advance not reset*/
@@ -356,16 +356,16 @@ noth_filesystem_test(void)
 		kernel_print_number(nothfs_root.superblock.root_start, GREEN); kprint("\n", WHITE);
 		kprint("Sector Size: ", PURPLE);
 		kernel_print_number((uint64_t)nothfs_root.superblock.sector_size, GREEN); kprint("\n", WHITE);
-	} else if (mnt < 0){
-		kernel_print_log_variable("NULL blockdevice", NOT_DONE);
+	} else if (mnt == -N_ERR) {
+		kernel_print_log_variable("Disk is not formatted to NothFS, Signatures don't match", NOT_DONE);
 		return;
 	} else {
-		kernel_print_log_variable("Disk is not formatted to NothFS, Signatures don't match", NOT_DONE);
+		kernel_print_log_variable("Failed to mount block device", NOT_DONE);
 		return;
 	}
 }
 
-/*returns no of files/directories found or -1 on error*/
+/*returns no of files/directories found or -N_* on error*/
 int
 nothfs_readdir(struct vfs_node_t *dir)
 {
@@ -376,13 +376,15 @@ nothfs_readdir(struct vfs_node_t *dir)
     as a dir argument*/
 	int file_count = 0;
 	/*read the 3 directory sectors*/
+	if (!nothfs_root.dev)
+		return -N_BAD_DEVICE;
 	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
 	if (!buffer)
-		return -1;
+		return -N_MALLOC_FAIL;
     /*read data into the buffer from the LBA*/
 	if (nothfs_root.dev->read(nothfs_root.dev, current_lba, NOTHFS_DIR_SECTORS, buffer) != 0){
 		kernel_heap_free(buffer);
-		return -1;
+		return -N_READ_FAIL;
 	}
 	dirent = (struct nothfs_dirent_t *)buffer;
 	/*scan every 64-byte dirent slot*/
@@ -413,7 +415,7 @@ nothfs_readdir(struct vfs_node_t *dir)
 			kprint("Something really went wrong.\n",
 					PURPLE);
 			kernel_heap_free(buffer);
-			return 0;
+			return -N_ERR;
 		}
 	}
 	kernel_print_character('\n', WHITE);
@@ -431,13 +433,15 @@ nothfs_readdir2(struct vfs_node_t *dir)
 	uint64_t current_lba = nothfs_root.volume_start_lba + spec_clus;/*root_start is volume-relative*/
 	int file_count = 0;
 	/*read the 3 directory sectors*/
+	if (!nothfs_root.dev)
+		return -N_BAD_DEVICE;
 	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE);
 	if (!buffer)/*malloc failure*/
-		return -1;
+		return -N_MALLOC_FAIL;
 	if (nothfs_root.dev->read(nothfs_root.dev, current_lba, NOTHFS_DIR_SECTORS, buffer) != 0){
 		/*read failure*/
 		kernel_heap_free(buffer);
-		return -1;
+		return -N_READ_FAIL;
 	}
 	dirent = (struct nothfs_dirent_t *)buffer;
 	/*scan every 64-byte dirent slot*/
@@ -482,7 +486,7 @@ nothfs_readdir2(struct vfs_node_t *dir)
 			kprint("\n", WHITE);
             file_count++; /*haha i alos forgot to increment for files*/
 		} else {
-			kprint("Not a File\n", PURPLE);
+			kprint("Not a File\n", PURPLE); /*this is a lie*/
 		}
 	}
 	kernel_heap_free(buffer);
@@ -682,15 +686,15 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 
 /*there are bugs I have to fix here *
 * and also in noth_filesystem_write*/
-/*delete nothfs_dirents, non-zero on error*/
+/*delete nothfs_dirents, N_OK on success, -N_* on error*/
 int
 noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 {
-	if (!file_name) return 1;
-    if (!nothfs_root.dev) return 1;
+	if (!file_name) return -N_ERR;
+    if (!nothfs_root.dev) return -N_BAD_DEVICE;
 	struct nothfs_dirent_t *dirent;
-    if (dir && dir->flags != VFS_DIR) return 1;
-	if (dir && dir->fs_data == NULL) return 1;
+    if (dir && dir->flags != VFS_DIR) return -N_ERR;
+	if (dir && dir->fs_data == NULL) return -N_ERR;
     uint64_t parent_start_clus = 0;
 	if (!dir) parent_start_clus = nothfs_root.superblock.root_start;
 	else parent_start_clus = (uint64_t)(uintptr_t)dir->fs_data;
@@ -698,14 +702,15 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 	uint64_t lba = nothfs_root.volume_start_lba + parent_start_clus;
 	/*we now need the buffer*/
 	uint8_t *buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
-	if (!buffer) return 1;
+	if (!buffer) return -N_MALLOC_FAIL;
 	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 	{
 		kernel_heap_free(buffer);
 		kernel_print_log_variable("Failed to read into buffer", NOT_DONE);
-		return 1;
+		return -N_READ_FAIL;
 	}
 	uint64_t number_of_sec = 0;
+	int err = -N_ERR; /*file not found, unless a specific failure above sets it*/
 	dirent = (struct nothfs_dirent_t *)buffer;
 	for (int i = 0; i < (int)((NOTHFS_DIR_SECTORS * NOTHFS_SECTOR_SIZE) / sizeof(struct nothfs_dirent_t)); ++i)
 	{
@@ -722,13 +727,16 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
                 /*we read it's directories*/
 				uint64_t dirent_lba = nothfs_root.volume_start_lba + some_clus;
                 uint8_t *temp_buffer = kernel_heap_malloc(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size);
-                if (!temp_buffer)
-                    break;
+                if (!temp_buffer) {
+                	err = -N_MALLOC_FAIL;
+                	break;
+                }
                 memset(temp_buffer, 0, sizeof(NOTHFS_DIR_SECTORS * nothfs_root.superblock.sector_size));
                 if (nothfs_root.dev->read(nothfs_root.dev, dirent_lba, 
 							NOTHFS_DIR_SECTORS, temp_buffer) != 0)
 				{
 					kernel_heap_free(temp_buffer);
+					err = -N_READ_FAIL;
 					break;
 				}
 				struct nothfs_dirent_t *temp_dirent = (struct nothfs_dirent_t *)temp_buffer;
@@ -743,7 +751,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
                         kernel_heap_free(buffer);
                         kernel_print_log_variable("noth_delete: directory %s is not empty, cannot delete",
                             NOT_DONE, file_name);
-                        return 1;
+                        return -N_ERR;
                     }
                 }
 				kernel_heap_free(temp_buffer);
@@ -762,24 +770,26 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 				kernel_print_log_variable("Something went wrong in noth_filesystem_delete", NOT_DONE);
 			        /*we leave the cluster allocated right, if we just return immediatel on failure*/	
                     kernel_heap_free(buffer);
-				return 1;
+				return -N_WRITE_FAIL;
 			}
             /*incase it is a directory, we free the three sectors every dir allocates*/
             for (uint64_t k = 0; k < number_of_sec; ++k)
                 nothfs_free_sector(some_clus + k);
-			return 0; /*success, right? hope it doesn't ovewrite other files?*/
+			return N_OK; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
 	/*means we didn't find the file*/
 	kernel_heap_free(buffer);
-	return 1;
+	return err;
 }
 
 int
 noth_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
     if (!file || !file->node || !buffer)
-        return -1;
+        return -N_ERR;
+    if (!nothfs_root.dev)
+        return -N_BAD_DEVICE;
     /*the superblock is the authority; fall back to the format default if a
      *bad image has a zero here*/
     uint32_t sector_size = nothfs_root.superblock.sector_size;
@@ -787,7 +797,7 @@ noth_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
         sector_size = NOTHFS_SECTOR_SIZE;
     uint8_t *temp = kernel_heap_malloc(sector_size);
     if (!temp)
-        return -1;
+        return -N_MALLOC_FAIL;
     uint64_t starting_clus = (uint64_t)(uintptr_t)file->node->fs_data;/*okay we get the startin cluster*/
     uint8_t *dest = (uint8_t *)buffer;/*advance this, not buffer itself*/
     uint64_t total_bytes_read = 0;
@@ -800,7 +810,7 @@ noth_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
         if (nothfs_root.dev->read(nothfs_root.dev, lba, 1, temp) != 0)
         {
             kernel_heap_free(temp);
-            return -1;
+            return -N_READ_FAIL;
         }
         uint64_t bytes_left_in_sector = sector_size - byte_offset;/*rest of this sector*/
         uint64_t bytes_left_in_file = file->node->size - file->offset;/*rest of the file*/

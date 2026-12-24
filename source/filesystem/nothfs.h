@@ -1,6 +1,7 @@
 #ifndef NOTHFS_H
 #define NOTHFS_H
 
+#include <memory>
 #include <stdint.h>
 #include "blockdev.h"
 
@@ -71,13 +72,15 @@ extern uint8_t *nothfs_bitmap;
 extern uint64_t nothfs_alloc_sector(void);
 extern void nothfs_free_sector(uint64_t sector);
 
-enum nothfs_ret_err
+enum ret_err
 {
     N_OK = 0,
-    N_BAD = 1,
-    N_MALLOC_FAIL = 2,
-    N_BAD_DEVICE = 3, /*for the blockdevice*/
-    N_READ_WRITE_FAIL = 4,
+    N_ERR = 139,
+    N_MALLOC_FAIL = 140,
+    N_READ_FAIL = 141,
+    N_WRITE_FAIL = 142,
+    N_BAD_DEVICE = 143,
+    N_BOUNDS_CHECK = 144,
 };
 
 /*important pre-definitions*/
@@ -91,7 +94,7 @@ extern struct nothfs_mount_info_t nothfs_root;
 extern struct vfs_ops_t nothfs_ops;
 
 /*mount the block device*/
-extern enum nothfs_ret_err noth_filesystem_mount(struct block_device *);
+extern int noth_filesystem_mount(struct block_device *);
 
 /*test function*/
 extern void noth_filesystem_test(void);

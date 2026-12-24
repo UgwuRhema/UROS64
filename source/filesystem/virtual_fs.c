@@ -7,14 +7,14 @@ int vfs_init(void)
 {
     vfs_root = (struct vfs_node_t *)kernel_heap_malloc(sizeof(struct vfs_node_t));
     if (!vfs_root)
-        return 1;
+        return -N_MALLOC_FAIL;
     /*kernel_heap_malloc does not zero memory, so initialise every field we rely on*/
     vfs_root->flags = VFS_DIR;
     vfs_root->size = 0;
     vfs_root->ops = &nothfs_ops;
     /*root_start is volume-relative; NothFS converts it when reading*/
     vfs_root->fs_data = (void *)(uintptr_t)nothfs_root.superblock.root_start;
-    return 0;
+    return N_OK;
 }
 
 struct vfs_node_t *
@@ -59,7 +59,7 @@ int
 virtual_filesystem_open(const char *path, struct vfs_file_t *file)
 {
 	if (!vfs_root || !vfs_root->ops || !vfs_root->ops->lookup || !path || !file)
-		return -1;
+		return -N_ERR;
 	struct vfs_node_t *found = vfs_root;
 	const char *ptr = path;
 	while (*ptr)
@@ -75,10 +75,10 @@ virtual_filesystem_open(const char *path, struct vfs_file_t *file)
 		char component[NOTHFS_NAME_LEN];
 		size_t len = (size_t)(end - ptr);
 		if (len >= NOTHFS_NAME_LEN)/*not a valid nothfs filename, too long!*/
-			return -1;
+			return -N_BOUNDS_CHECK;
 		if (found->flags != VFS_DIR) /*if the current is not a directory...trying to
 		descend into a file!! Not normal behaviour*/
-			return -1;
+			return -N_ERR;
 		memcpy(component, ptr, len);
 		component[len] = '\0';
 		struct vfs_node_t *next = found->ops->lookup(found, component);
@@ -86,7 +86,7 @@ virtual_filesystem_open(const char *path, struct vfs_file_t *file)
 			/*release an intermediate directory node before bailing out*/
 			if (found != vfs_root)
 				kernel_heap_free(found);
-			return -1;
+			return -N_ERR;
 		}
 		/*lookup() hands back a brand new node; drop the intermediate one so
 		 *deep paths don't leak every directory component*/
@@ -97,7 +97,7 @@ virtual_filesystem_open(const char *path, struct vfs_file_t *file)
 	}
 	file->node = found;
 	file->offset = 0;
-	return 0;
+	return N_OK;
 }
 
 struct vfs_node_t *
@@ -108,15 +108,15 @@ virtual_filesystem_create(struct vfs_node_t *parent,
     return parent->ops->create(parent, name, flags);
 }
 
-/*returns bytes read, 0 at EOF, -1 on error*/
+/*returns bytes read, 0 at EOF, -N_* on error*/
 int
 virtual_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
 {
 	if (!file || !file->node || !file->node->ops ||
 	    !file->node->ops->read || !buffer)
-		return -1;
+		return -N_ERR;
 	/*fix?*/
-	if (file->node->flags == VFS_DIR) return -1;
+	if (file->node->flags == VFS_DIR) return -N_ERR;
 	return file->node->ops->read(file, buffer, size);
 }
 
