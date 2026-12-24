@@ -1,7 +1,6 @@
 #ifndef NOTHFS_H
 #define NOTHFS_H
 
-#include <memory>
 #include <stdint.h>
 #include "blockdev.h"
 
