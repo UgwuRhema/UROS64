@@ -117,7 +117,10 @@ virtual_filesystem_read(struct vfs_file_t *file, void *buffer, uint64_t size)
 		return -N_ERR;
 	/*fix?*/
 	if (file->node->flags == VFS_DIR) return -N_ERR;
-	return file->node->ops->read(file, buffer, size);
+	int res = file->node->ops->read(file, buffer, size);
+	if (res < 0)
+		err_handle(res, "noth_filesystem_read");
+	return res;
 }
 
 void

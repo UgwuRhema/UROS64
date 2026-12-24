@@ -104,6 +104,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(DRV)ATA BlockDevice Created and Registered. ", DONE);
 	int is_mounted = 0;
 	int mnt = noth_filesystem_mount(ata);
+	err_handle(mnt, "noth_filesystem_mount");
 	if (mnt != 0) {
 		kernel_print_log_variable("(DRV)Block Device failed to initialize. ", NOT_DONE);
 	} else {

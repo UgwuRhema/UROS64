@@ -30,18 +30,31 @@ err_handle(int err, const char *str)
 {
 	switch (err) 
 	{
+		case -N_OK:
+			break;
 		case -N_BAD_DEVICE:
 			kernel_print_log_variable("%s: bad io/block device", NOT_DONE, str);
 			break;
 		case -N_ERR:
-			kernel_print_log_variable("%s: encountered error", NOT_DONE, str);
+			kernel_print_log_variable("%s: encountered error, something went wrong", NOT_DONE, str);
 			break;
 		case -N_MALLOC_FAIL:
 			kernel_print_log_variable("%s: failed to allocate memory", NOT_DONE, str);
 			break;
 		case -N_BOUNDS_CHECK:
-     kernel_print_log_variable("
+			kernel_print_log_variable("%s: bounds breached", NOT_DONE, str);
+			break;
+		case -N_WRITE_FAIL:
+			kernel_print_log_variable("%s: block device write failure", NOT_DONE, str);
+			break;
+		case -N_READ_FAIL:
+			kernel_print_log_variable("%s: block device read failure", NOT_DONE, str);
+			break;
+		default:
+			kernel_print_log_variable("unknow error", NOT_DONE);
+			break;
 	}
+	return;
 }
 
 int /*N_OK (0) on success, -N_* (negative enum ret_err) on failure*/
@@ -363,6 +376,7 @@ noth_filesystem_test(void)
 		return;
 	}
 	int mnt = noth_filesystem_mount(disk);
+	err_handle(mnt, "noth_filesystem_mount");
 	if (mnt == 0) {
 		kprint("Signature: ", PURPLE);
 		kprint((char *)nothfs_root.superblock.signature, WHITE);

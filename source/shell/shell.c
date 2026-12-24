@@ -485,6 +485,8 @@ execute_command(int argc, char **argv)
                     /*once we find ir, we just call readdir2 on the 
                      * node in the vfs_file_t*/
                     int res = nothfs_readdir2(file.node);/*yes*/
+                    if (res < 0)
+                        err_handle(res, "nothfs_readdir2");
                     if (res == 0)
                     {
                         kprint("(UTILS)dir: couldn't read contents of ", WHITE);
@@ -501,6 +503,8 @@ execute_command(int argc, char **argv)
             } else {
                 /*else default traverse the root directory*/
                 int res = nothfs_readdir2(vfs_root);
+                if (res < 0)
+                    err_handle(res, "nothfs_readdir2");
                 if (res == 0) {
                     return;
                 }
@@ -521,7 +525,10 @@ execute_command(int argc, char **argv)
                         return;
                     }
                     /*now we call normal readdir*/
-                    if (nothfs_readdir(file.node) == 0)
+                    int res = nothfs_readdir(file.node);
+                    if (res < 0)
+                        err_handle(res, "nothfs_readdir");
+                    if (res == 0)
                     {
                         kprint("(UTILS)dir: couldn't read contents of ", WHITE);
                         kprint(dirname, WHITE); kernel_print_character('\n', WHITE);
@@ -536,7 +543,9 @@ execute_command(int argc, char **argv)
                     return;
                 }
             } else {
-               (void)nothfs_readdir(vfs_root); 
+               int res = nothfs_readdir(vfs_root);
+               if (res < 0)
+                   err_handle(res, "nothfs_readdir"); 
             }
             return;
         }
@@ -551,7 +560,9 @@ execute_command(int argc, char **argv)
 		 * operations in a shell*/
 		/*let's just call it directly for now*/
 		char *filename = argv[1];
-		if (noth_filesystem_delete(vfs_root, filename) != 0)
+		int del = noth_filesystem_delete(vfs_root, filename);
+		err_handle(del, "noth_filesystem_delete");
+		if (del != 0)
 		{
 			kernel_print_log_variable("(UTILS)remv: failed to delete %s, does not exist", NOT_DONE, filename);
 			return;
@@ -595,7 +606,9 @@ execute_command(int argc, char **argv)
 				return;
 			}
 			/*this is the function we will create*/
-			noth_filesystem_write(&file, text, strlen(text)); /*i know, the write command can only write 256 bytes
+			int written = noth_filesystem_write(&file, text, strlen(text));
+			if (written < 0)
+				err_handle(written, "noth_filesystem_write"); /*i know, the write command can only write 256 bytes
 			but the noth_filesystem_write function write more than that*/
 			virtual_filesystem_close(&file); /*close file after writing to it*/
 		}
@@ -663,7 +676,10 @@ execute_command(int argc, char **argv)
 			.offset = 0
 		};
 		uint8_t buffer[1024];
-		if (vfs_root->ops->read(&file, buffer, 0) != 0) {/*since size if not currently used*/
+		int rd = vfs_root->ops->read(&file, buffer, 0); /*since size if not currently used*/
+		if (rd < 0)
+			err_handle(rd, "noth_filesystem_read");
+		if (rd != 0) {
 			kprint("noth_filesystem_read failure!\n", PURPLE);
         }
 		for (int i = 0; i < 512; ++i)
@@ -673,7 +689,9 @@ execute_command(int argc, char **argv)
 		kernel_print_number((uint64_t)get_cpu_cores(), WHITE);
 		kprint("\n", WHITE);
 	} else if (strcmp(cmd, "mnt") == 0) {
-		if (noth_filesystem_mount(nothfs_root.dev) != 0)
+		int mnt = noth_filesystem_mount(nothfs_root.dev);
+		err_handle(mnt, "noth_filesystem_mount");
+		if (mnt != 0)
 			kernel_print_log_variable("(NOTHFS)Failed to mount disk, LBA 256 doesn't contain NothFS Superblock\n"
 					, NOT_DONE);
 	} else {
