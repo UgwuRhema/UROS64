@@ -25,22 +25,22 @@ uint8_t *nothfs_bitmap;
 /*size of the allocation backing nothfs_bitmap, so a remount can reuse it*/
 static uint64_t nothfs_bitmap_size = 0;
 
-int /*-1 on device error, 1 on signature error so we can distinguish*/
+enum nothfs_ret_err /*-1 on device error, 1 on signature error so we can distinguish*/
 noth_filesystem_mount(struct block_device *dev)
 {
 	if (!dev)
-		return -1;
+		return N_BAD_DEVICE;
 	struct nothfs_superblock sb;
 	/*since the superblock was written to LBA256*/
 	if (dev->read(dev, NOTHFS_VOLUME_LBA, 1, (uint8_t *)&sb) != 0)
-		return -1;
-    if (sb.sector_size != 512) return 1; //unsupported
+		return N_READ_WRITE_FAIL;
+    if (sb.sector_size != 512) return N_BAD; //unsupported
 	if (strcmp((char *)sb.signature, "NOTHFS") != 0)
-		return 1;
+		return N_BAD;
 	/*the bitmap size is dictated by the on-disk superblock*/
 	uint64_t bitmap_size = (uint64_t)dev->sector_size * sb.bitmap_sectors;
 	if (bitmap_size == 0)
-		return -1;
+		return N_BAD;
 	nothfs_root.dev = dev;
 	nothfs_root.volume_start_lba = NOTHFS_VOLUME_LBA;/*every NothFS address is relative to this*/
 	nothfs_root.superblock = sb;
@@ -51,7 +51,7 @@ noth_filesystem_mount(struct block_device *dev)
 	if (!buf || nothfs_bitmap_size < bitmap_size) {
 		buf = (uint8_t *)kernel_heap_malloc(bitmap_size);
 		if (!buf)
-			return -1;
+			return N_MALLOC_FAIL;
 		memset(buf, 0, bitmap_size);
 		allocated = 1;
 	}
@@ -62,7 +62,7 @@ noth_filesystem_mount(struct block_device *dev)
 		/*only free a buffer we just allocated; a reused bitmap stays valid*/
 		if (allocated)
 			kernel_heap_free(buf);
-		return -1;
+		return N_READ_WRITE_FAIL;
 	}
 	if (allocated) {
 		/*the old bitmap, if any, was too small*/
@@ -71,7 +71,7 @@ noth_filesystem_mount(struct block_device *dev)
 		nothfs_bitmap = buf;
 		nothfs_bitmap_size = bitmap_size;
 	}
-	return 0;/*success*/
+	return N_OK;/*success*/
 }
 
 /*return neg1 on error*/

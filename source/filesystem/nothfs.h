@@ -77,7 +77,7 @@ enum nothfs_ret_err
     N_BAD = 1,
     N_MALLOC_FAIL = 2,
     N_BAD_DEVICE = 3, /*for the blockdevice*/
-    /*i'll be back*/
+    N_READ_WRITE_FAIL = 4,
 };
 
 /*important pre-definitions*/
@@ -91,7 +91,7 @@ extern struct nothfs_mount_info_t nothfs_root;
 extern struct vfs_ops_t nothfs_ops;
 
 /*mount the block device*/
-extern int noth_filesystem_mount(struct block_device *);
+extern enum nothfs_ret_err noth_filesystem_mount(struct block_device *);
 
 /*test function*/
 extern void noth_filesystem_test(void);
