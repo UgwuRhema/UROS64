@@ -808,6 +808,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
             /*incase it is a directory, we free the three sectors every dir allocates*/
             for (uint64_t k = 0; k < number_of_sec; ++k)
                 nothfs_free_sector(some_clus + k);
+			kernel_heap_free(buffer);
 			return N_OK; /*success, right? hope it doesn't ovewrite other files?*/
 		}
 	}
