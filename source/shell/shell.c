@@ -530,8 +530,6 @@ execute_command(int argc, char **argv)
                         err_handle(res, "nothfs_readdir");
                     if (res == 0)
                     {
-                        kprint("(UTILS)dir: couldn't read contents of ", WHITE);
-                        kprint(dirname, WHITE); kernel_print_character('\n', WHITE);
                         virtual_filesystem_close(&file);
                         return;
                     }
