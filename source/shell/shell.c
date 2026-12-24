@@ -502,7 +502,6 @@ execute_command(int argc, char **argv)
                 /*else default traverse the root directory*/
                 int res = nothfs_readdir2(vfs_root);
                 if (res == 0) {
-                    kprint("(UTILS)dir: couldn't read contents of root directory\n", WHITE);
                     return;
                 }
             }
