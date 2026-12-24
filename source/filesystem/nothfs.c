@@ -25,6 +25,24 @@ uint8_t *nothfs_bitmap;
 /*size of the allocation backing nothfs_bitmap, so a remount can reuse it*/
 static uint64_t nothfs_bitmap_size = 0;
 
+void
+err_handle(int err, const char *str)
+{
+	switch (err) 
+	{
+		case -N_BAD_DEVICE:
+			kernel_print_log_variable("%s: bad io/block device", NOT_DONE, str);
+			break;
+		case -N_ERR:
+			kernel_print_log_variable("%s: encountered error", NOT_DONE, str);
+			break;
+		case -N_MALLOC_FAIL:
+			kernel_print_log_variable("%s: failed to allocate memory", NOT_DONE, str);
+			break;
+			case -N
+	}
+}
+
 int /*N_OK (0) on success, -N_* (negative enum ret_err) on failure*/
 noth_filesystem_mount(struct block_device *dev)
 {

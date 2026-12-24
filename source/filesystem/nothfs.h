@@ -82,6 +82,8 @@ enum ret_err
     N_BOUNDS_CHECK = 144,
 };
 
+extern void err_handle(int, const char *);
+
 /*important pre-definitions*/
 struct vfs_file_t;
 struct vfs_node_t;
