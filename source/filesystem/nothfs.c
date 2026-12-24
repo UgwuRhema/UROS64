@@ -39,7 +39,8 @@ err_handle(int err, const char *str)
 		case -N_MALLOC_FAIL:
 			kernel_print_log_variable("%s: failed to allocate memory", NOT_DONE, str);
 			break;
-			case -N
+		case -N_BOUNDS_CHECK:
+     kernel_print_log_variable("
 	}
 }
 
