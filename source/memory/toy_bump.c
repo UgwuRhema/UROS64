@@ -17,6 +17,7 @@ ArenaInit(struct Arena_t *a)
     return;
 }
 
+/*simple bump allocator*/
 void *
 ArenaAlloc(unsigned long size)
 {
@@ -27,6 +28,6 @@ ArenaAlloc(unsigned long size)
     if (global_arena.arena_offset + aligned_size
         > ARENA_SIZE) return (void *)0x0;
     ptr = global_arena.buffer + global_arena.arena_offset;
-    
+    global_arena.arena_offset += aligned_size; 
     return ptr;
 }
