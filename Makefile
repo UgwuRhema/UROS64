@@ -105,7 +105,7 @@ kernel:
 	$(CC) $(CFLAGS) -o $(TOY_A_O) $(TOY_A)
 	$(LD) $(LDFLAGS) -T $(LINK) -o $(KER) $(KE_O) $(K_O) $(VGA_O) $(FUNC_O) $(INT_O) $(HAND_O) \
 	$(APIC_O) $(SHELL_O) $(MOUSE_O) $(PMM_O) $(SOUND_O) $(VMM_O) $(HEAP_O) $(ATA_O) $(BDEV_O) \
-	$(NOTHFS_O) $(VFS_O) $(PROC_O)
+	$(NOTHFS_O) $(VFS_O) $(PROC_O) $(TOY_A_O)
 	objcopy -O binary $(KER) $(KERN)
 	cp $(KER) ./debug
 	rm -rf $(KER)

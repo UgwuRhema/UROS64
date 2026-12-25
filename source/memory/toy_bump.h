@@ -8,7 +8,7 @@ struct Arena_t
 };
 
 /*global arena, just like global heap*/
-extern struct Arena_t *global_arena;
+extern struct Arena_t global_arena;
 extern void ArenaInit(struct Arena_t *);
 extern void *ArenaAlloc(unsigned long);
 extern void ArenaReset();

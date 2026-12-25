@@ -1,7 +1,7 @@
 #include "toy_bump.h"
 #include "kernel_heap.h"
 
-struct Arena_t *global_arena;
+struct Arena_t global_arena;
 
 #define ARENA_SIZE 2048
 
@@ -25,9 +25,9 @@ ArenaAlloc(unsigned long size)
     unsigned long align = 8, aligned_size;
     if (size == 0) return (void *)0x0;
     aligned_size = (size + (align - 1)) & ~(align - 1);
-    if (global_arena->arena_offset + aligned_size
+    if (global_arena.arena_offset + aligned_size
         > ARENA_SIZE) return (void *)0x0;
-    ptr = global_arena->buffer + global_arena->arena_offset;
-    global_arena->arena_offset += aligned_size; 
+    ptr = global_arena.buffer + global_arena.arena_offset;
+    global_arena.arena_offset += aligned_size; 
     return ptr;
 }

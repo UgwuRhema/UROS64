@@ -137,7 +137,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(kernel_print_log_variable test)val %d", DONE, *ptr);
 	kernel_heap_free(ptr);
 	/*okay we initialize our Arena here*/
-    ArenaInit(global_arena);
+    ArenaInit(&global_arena);
     /*small test*/
     char *string = ArenaAlloc(5);
     kernel_print_log_variable("string's address: %p", ONLINE, string);
