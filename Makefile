@@ -54,6 +54,9 @@ VFS_O := ./source/filesystem/virtual_fs.o
 PROC := ./source/process/process.c
 PROC_O := ./source/process/process.o
 
+TOY_A := ./source/memory/toy_bump.c
+TOY_A_O :=  ./source/memory/toy_bump.o
+
 MKFS := ./source/filesystem/mkfs.c
 MKFS_OUT := ./scripts/mkfs.nothfs 
 
@@ -99,6 +102,7 @@ kernel:
 	$(CC) $(CFLAGS) -o $(NOTHFS_O) $(NOTHFS)
 	$(CC) $(CFLAGS) -o $(VFS_O) $(VFS)
 	$(CC) $(CFLAGS) -o $(PROC_O) $(PROC)
+	$(CC) $(CFLAGS) -o $(TOY_A_O) $(TOY_A)
 	$(LD) $(LDFLAGS) -T $(LINK) -o $(KER) $(KE_O) $(K_O) $(VGA_O) $(FUNC_O) $(INT_O) $(HAND_O) \
 	$(APIC_O) $(SHELL_O) $(MOUSE_O) $(PMM_O) $(SOUND_O) $(VMM_O) $(HEAP_O) $(ATA_O) $(BDEV_O) \
 	$(NOTHFS_O) $(VFS_O) $(PROC_O)
