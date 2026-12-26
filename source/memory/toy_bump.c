@@ -31,3 +31,17 @@ ArenaAlloc(unsigned long size)
     global_arena.arena_offset += aligned_size; 
     return ptr;
 }
+
+void
+ArenaReset()
+{
+    global_arena.arena_offset = 0;
+}
+
+void
+AreanaDeinit(struct Arena_t *a)
+{
+    if (!a) return;
+    kernel_heap_free(a->buffer);
+    a->arena_offset = 0;
+}

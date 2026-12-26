@@ -6,6 +6,7 @@
 #include "../filesystem/nothfs.h"
 #include "../filesystem/virtual_fs.h"
 #include "../devices/devices.h"
+#include "../memory/toy_bump.h"
 
 extern struct uart_config_t global_uart_config; 
 
@@ -682,12 +683,10 @@ execute_command(int argc, char **argv)
 	} else if (strcmp(cmd, "ncore") == 0){
 		kernel_print_number((uint64_t)get_cpu_cores(), WHITE);
 		kprint("\n", WHITE);
-	} else if (strcmp(cmd, "mnt") == 0) {
-		int mnt = noth_filesystem_mount(nothfs_root.dev);
-		err_handle(mnt, "noth_filesystem_mount");
-		if (mnt != 0)
-			kernel_print_log_variable("(NOTHFS)Failed to mount disk, LBA 256 doesn't contain NothFS Superblock\n"
-					, NOT_DONE);
+	} else if (strcmp(cmd, "arena-del") == 0) {
+		AreanaDeinit(&global_arena);
+		kprint("Deinitialized Toy Bump Arena\n", WHITE);
+		return;
 	} else {
         kprint("Unknown Command: ", PURPLE);
         kprint("'", PURPLE);
