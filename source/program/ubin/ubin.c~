@@ -1,0 +1,37 @@
+#include "ubin.h"
+
+int32_t
+ubin_load_program(struct vfs_file_t *file)
+{
+  uint8_t *contents;
+  struct ubin_header_t *hdr;
+  int byts_rd;
+  if (!file) return -1;
+  contents = (uint8_t *)kernel_heap_malloc(sizeof(struct ubin_header_t));
+  if (!contents) {
+	kprint("ubin_loader: couldn't allocate memory\n", PURPLE);
+	return -1;
+  }
+  byts_rd = virtual_filesystem_read(file, contents, sizeof(struct ubin_header_t));
+  if (byts_rd < 0) {
+	err_handle(byts_rd, "ubin_loader");
+	kernel_heap_free(contents); contents = (void*)0x0;
+	return -1;
+  } else if (byte_rd == 0) {
+	kernel_print_log_variable("ubin_loader: current file is empty\n", NOT_DONE);
+	kernel_heap_free(contents);
+	contents = (void*)0x0;
+	return -1;
+  }
+  hdr = (struct ubin_header_t *)contents;
+  if (!UBIN_VALIDATE(hdr->magic)) {
+	kernel_print_log_variable("ubin_loader: unknown file format for %s"
+							  ", file not in ubin format", NOT_DONE,
+							 file->node->name);
+	kernel_heap_free(contents);
+	contents = (void*)0x0;
+	return -1;
+  }
+  /*else it was in ubin format*/
+  return 0; /*success (FOR NOW!)*/
+}
