@@ -1,4 +1,5 @@
 #include "ubin.h"
+#include "../../VGA_funcs/VGA.h"
 
 int32_t
 ubin_load_program(struct vfs_file_t *file)
@@ -17,7 +18,7 @@ ubin_load_program(struct vfs_file_t *file)
 	err_handle(byts_rd, "ubin_loader");
 	kernel_heap_free(contents); contents = (void*)0x0;
 	return -1;
-  } else if (byte_rd == 0) {
+  } else if (byts_rd == 0) {
 	kernel_print_log_variable("ubin_loader: current file is empty\n", NOT_DONE);
 	kernel_heap_free(contents);
 	contents = (void*)0x0;
@@ -34,5 +35,7 @@ ubin_load_program(struct vfs_file_t *file)
   }
   /*else it was in ubin format*/
   kprint("FILE IS A U-BINARY!!\n", GREEN);
+  kernel_heap_free(contents);
+  contents = (void*)0x0;
   return 0; /*success (FOR NOW!)*/
 }

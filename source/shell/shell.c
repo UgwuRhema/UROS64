@@ -7,6 +7,7 @@
 #include "../filesystem/virtual_fs.h"
 #include "../devices/devices.h"
 #include "../memory/toy_bump.h"
+#include "../program/ubin/ubin.h"
 
 extern struct uart_config_t global_uart_config; 
 
@@ -634,7 +635,27 @@ execute_command(int argc, char **argv)
             return;
         }
         kernel_heap_free(node);
-    } else if (strcmp(cmd, "cat") == 0) {
+    } else if (strcmp(cmd, "load") == 0) {
+	  if (argc < 2) {
+		kprint("Usage: load <filename>\n", BLUE);
+		return;
+	  }
+	  /*code to basically load a ubin program and execute it's code*/
+	  char *fn = argv[1];
+	  struct vfs_file_t f;
+	  if (virtual_filesystem_open(fn, &f) == 0)
+	  {
+		if (f.node->flags == VFS_DIR) {
+		  kernel_print_log_variable("(UTILS)load: cannot load a directory", NOT_DONE);
+		  virtual_filesystem_close(&f);
+		  return;
+		}
+		/*just to test*/
+		(void)ubin_load_program(&f);
+		virtual_filesystem_close(&f);
+	  }
+	  return;
+	} else if (strcmp(cmd, "cat") == 0) {
 		if (argc < 2) {
 			kprint("Usage: cat <file>\n", BLUE);
 			return;
