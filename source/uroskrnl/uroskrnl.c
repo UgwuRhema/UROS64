@@ -147,6 +147,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	virtual_filesystem_open("code.UBIN", &f);
 	int32_t prog = ubin_load_program(&f);
 	kernel_print_log_variable("Result from loading program: %d\n", DONE, prog);
+	virtual_filesystem_close(&f);
 	sleep(900);
 	shell_init();
 	while (1)
