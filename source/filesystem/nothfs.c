@@ -238,6 +238,73 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	return (int)size;
 }
 
+/*write a new size into the file's original dirent, preserving every other
+ *field; returns N_OK on success and -N_* on failure*/
+int
+noth_filesystem_update_size(struct vfs_node_t *node, uint64_t new_size)
+{
+	if (!node || node->flags != VFS_FILE)
+		return -N_ERR;
+	if (!nothfs_root.dev)
+		return -N_BAD_DEVICE;
+	uint64_t p_clus = node->parent_clus;
+	if (p_clus == 0 || p_clus == UINT64_MAX)
+		return -N_BOUNDS_CHECK;
+	uint32_t sec_size = nothfs_root.superblock.sector_size;
+	if (sec_size == 0)
+		sec_size = NOTHFS_SECTOR_SIZE;
+	uint64_t dir_lba = nothfs_root.volume_start_lba + p_clus;
+	uint64_t dir_bytes = (uint64_t)NOTHFS_DIR_SECTORS * sec_size;
+	uint8_t *buf = kernel_heap_malloc(dir_bytes);
+	if (!buf)
+		return -N_MALLOC_FAIL;
+	if (nothfs_root.dev->read(nothfs_root.dev, dir_lba,
+				NOTHFS_DIR_SECTORS, buf) != 0)
+	{
+		kernel_heap_free(buf);
+		return -N_READ_FAIL;
+	}
+	/*bounded NUL terminated node name, same reasoning as the write path*/
+	char node_name[NOTHFS_NAME_LEN];
+	memset(node_name, 0, sizeof(node_name));
+	memcpy(node_name, node->name, NOTHFS_NAME_LEN - 1);
+	struct nothfs_dirent_t *pdir = (struct nothfs_dirent_t *)buf;
+	int slot = -1;
+	for (int i = 0;
+			i < (int)(dir_bytes / sizeof(struct nothfs_dirent_t)); ++i)
+	{
+		if (pdir[i].attr == 0)
+			continue;
+		if (pdir[i].attr & NOTHFS_ATTR_DELETED)
+			continue;
+		if (pdir[i].attr & NOTHFS_ATTR_DIR)
+			continue;
+		if (string_compare_count((char *)pdir[i].name, node_name,
+					NOTHFS_NAME_LEN) == 0)
+		{
+			slot = i;
+			break;
+		}
+	}
+	if (slot < 0)
+	{
+		kernel_print_log_variable("nothfs_update_size: couldn't find %s",
+				NOT_DONE, node_name);
+		kernel_heap_free(buf);
+		return -N_ERR;
+	}
+	pdir[slot].size = new_size;
+	if (nothfs_root.dev->write(nothfs_root.dev, dir_lba,
+				NOTHFS_DIR_SECTORS, buf) != 0)
+	{
+		kernel_heap_free(buf);
+		return -N_WRITE_FAIL;
+	}
+	node->size = new_size;
+	kernel_heap_free(buf);
+	return N_OK;
+}
+
 uint64_t
 nothfs_alloc_sector(void)
 {

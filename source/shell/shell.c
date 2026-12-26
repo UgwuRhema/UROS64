@@ -19,6 +19,17 @@ size_t cmd_idx = 0;
 //soon to come
 //static char cwd[CWD_MAX] = "/";
 
+/*probe a file's data cluster to find its current size; the cluster is
+ *zero padded so the last non-zero byte marks the end of the payload*/
+static uint64_t
+shell_probe_file_size(const uint8_t *data, uint64_t sector_size)
+{
+	uint64_t end = sector_size;
+	while (end > 0 && data[end - 1] == 0)
+		end--;
+	return end;
+}
+
 /*print a byte count with a sensible unit, used by sysinfo*/
 static void
 shell_print_size(uint64_t bytes)
@@ -50,6 +61,7 @@ execute_command(int argc, char **argv)
         kprint(" Filesys: disk  dir [path] [-l]  finddir <path>  mkfile <file>\n", GREEN);
         kprint("          makedir <dir>  remv <file>  cat <file>  creat_test [file]\n", GREEN);
         kprint("          write \"<text>\" [file]  dirent_test <off>  nothfs_vfs_test\n", GREEN);
+        kprint("          probe-file-reload <file>\n", GREEN);
         kprint(" Debug  : info registers  trigger_pf_panic  trigger_dz_panic\n", GREEN);
         kprint("          trigger_uo_panic\n", GREEN);
         kprint(" Misc   : puts <text>\n", GREEN);
@@ -657,6 +669,69 @@ execute_command(int argc, char **argv)
 		} else {
 			kprint("File not found!\n", PURPLE);
 		}
+	} else if (strcmp(cmd, "probe-file-reload") == 0) {
+		if (argc < 2 || !argv[1]) {
+			kprint("Usage: probe-file-reload <file>\n", BLUE);
+			return;
+		}
+		const char *path = argv[1];
+		struct vfs_file_t file;
+		if (virtual_filesystem_open(path, &file) != 0) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: couldn't open %s",
+					NOT_DONE, path);
+			return;
+		}
+		if (file.node->flags != VFS_FILE) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: not a file", NOT_DONE);
+			virtual_filesystem_close(&file);
+			return;
+		}
+		if (!nothfs_root.dev) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: filesystem not mounted",
+					NOT_DONE);
+			virtual_filesystem_close(&file);
+			return;
+		}
+		uint64_t clus = (uint64_t)(uintptr_t)file.node->fs_data;
+		uint32_t sec_size = nothfs_root.superblock.sector_size;
+		if (sec_size == 0)
+			sec_size = NOTHFS_SECTOR_SIZE;
+		uint64_t total_sectors = nothfs_root.superblock.total_sectors;
+		if (clus == 0 || clus == UINT64_MAX || clus >= total_sectors) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: bad data cluster",
+					NOT_DONE);
+			virtual_filesystem_close(&file);
+			return;
+		}
+		uint8_t *cluster = (uint8_t *)kernel_heap_malloc(sec_size);
+		if (!cluster) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: out of memory",
+					NOT_DONE);
+			virtual_filesystem_close(&file);
+			return;
+		}
+		uint64_t data_lba = nothfs_root.volume_start_lba + clus;
+		if (nothfs_root.dev->read(nothfs_root.dev, data_lba, 1, cluster) != 0) {
+			kernel_print_log_variable("(UTILS)probe-file-reload: couldn't read data cluster",
+					NOT_DONE);
+			kernel_heap_free(cluster);
+			virtual_filesystem_close(&file);
+			return;
+		}
+		uint64_t old_size = file.node->size;
+		uint64_t new_size = shell_probe_file_size(cluster, sec_size);
+		kernel_heap_free(cluster);
+		int updated = noth_filesystem_update_size(file.node, new_size);
+		if (updated < 0) {
+			err_handle(updated, "noth_filesystem_update_size");
+			virtual_filesystem_close(&file);
+			return;
+		}
+		kprint(" ", WHITE); kprint(path, GREEN);
+		kprint(" old_size=", WHITE); kernel_print_number(old_size, GREEN);
+		kprint(" new_size=", WHITE); kernel_print_number(new_size, GREEN);
+		kprint(new_size == old_size ? " (unchanged)\n" : " (updated)\n", WHITE);
+		virtual_filesystem_close(&file);
 	} else if (strcmp(cmd, "nothfs_vfs_test") == 0) {
 		struct vfs_node_t *found = vfs_root->ops->lookup(vfs_root, "book.txt");
         if (found == NULL)

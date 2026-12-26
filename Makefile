@@ -152,7 +152,7 @@ q:
 		-cpu EPYC \
 		-machine pc,pcspk-audiodev=snd0 \
 		-audiodev alsa,id=snd0 \
-		-display curses \
+		-display gtk \
 		-vga std \
 		-serial stdio \
 		2> /dev/null

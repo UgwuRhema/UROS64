@@ -114,5 +114,7 @@ extern int noth_filesystem_write(struct vfs_file_t *, void *, uint64_t);
 extern void fake_nothfs_dirent_test(int);
 extern int noth_filesystem_read(struct vfs_file_t *, void *, uint64_t);
 extern struct vfs_node_t *noth_filesystem_lookup(struct vfs_node_t *, const char *);
+/*update a file's size in its on-disk dirent (and in-memory node)*/
+extern int noth_filesystem_update_size(struct vfs_node_t *, uint64_t);
 
 #endif

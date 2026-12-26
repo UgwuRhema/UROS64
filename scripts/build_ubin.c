@@ -12,7 +12,7 @@ enum machine
 /*unrestricted binaries header*/
 struct ubin_header_t
 {
-  uint8_t magic[3];
+  uint8_t magic[4];
   uint16_t version;
   uint16_t header_size;
   uint32_t machine;
@@ -39,9 +39,10 @@ main(int argc, char **argv)
 	    "is your preferred output file\n");
     ERR;
   }
-  memcpy(h.magic, "UC\000", 3);
+  h.magic[0] = 0xa9;
+  memcpy(h.magic + 1, "UC\000", 3);
   h.entry_offset = 0;
-  h.machine = m_X86;
+  h.machine = m_X86_64;
   h.header_size = (uint16_t)sizeof(struct ubin_header_t); /*for now*/
   h.flags = 0; /*don't know any flags*/
   h.version = 1;
