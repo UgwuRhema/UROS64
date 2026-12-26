@@ -13,7 +13,7 @@ ubin_load_program(struct vfs_file_t *file)
 	kprint("ubin_loader: couldn't allocate memory\n", PURPLE);
 	return -1;
   }
-  byts_rd = virtual_filesystem_read(file, contents, sizeof(struct ubin_header_t));
+  byts_rd = virtual_filesystem_read(file, contents, file->node->size);
   if (byts_rd < 0) {
 	err_handle(byts_rd, "ubin_loader");
 	kernel_heap_free(contents); contents = (void*)0x0;

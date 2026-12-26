@@ -14,6 +14,7 @@ typedef uint64_t u64;
 #include "../filesystem/blockdev.h"
 #include "../filesystem/virtual_fs.h"
 #include "../memory/toy_bump.h"
+#include "../program/ubin/ubin.h"
 
 void
 uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t *mmap_entries)
@@ -141,8 +142,11 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
     /*small test*/
     char *string = ArenaAlloc(5);
     kernel_print_log_variable("string's address: %p", ONLINE, string);
-    /*?? Arena memory leaks...*/
-	nothfs_readdir(vfs_root);
+    /*?? Arena memory lfeaks...*/
+	struct vfs_file_t f;
+	virtual_filesystem_open("code.UBIN", &f);
+	int32_t prog = ubin_load_program(&f);
+	kernel_print_log_variable("Result from loading program: %d\n", DONE, prog);
 	sleep(900);
 	shell_init();
 	while (1)
