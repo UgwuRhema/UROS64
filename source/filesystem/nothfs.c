@@ -441,7 +441,13 @@ nothfs_readdir(struct vfs_node_t *dir)
 			if (dirent[i].attr & NOTHFS_ATTR_DIR) /*if we find a dir because dir's also have
 			NOTHFS_ATTR_CONTIG */
 				continue;
-			kprint((char *)dirent[i].name, WHITE);
+			if (strlen((char *)dirent[i].name) < 3 
+					&& strcmp((char *)dirent[i].name +
+						strlen((char *)dirent[i].name) - 3, ".UC") != 0)
+				kprint((char *)dirent[i].name, WHITE);
+			else
+				/*.UC are yellow*/
+				kprint((char *)dirent[i].name, YELLOW);
 			kprint(" ", WHITE);
 			file_count++;
 		} else {
@@ -510,7 +516,13 @@ nothfs_readdir2(struct vfs_node_t *dir)
 				continue;
 			kprint("ATTR_CONTIG", WHITE); /*same thing*/
 			kprint(" - ", WHITE);
-			kprint((char *)dirent[i].name, WHITE);
+			if (strlen((char *)dirent[i].name) < 3 
+					&& strcmp((char *)dirent[i].name +
+						strlen((char *)dirent[i].name) - 3, ".UC") != 0)
+				kprint((char *)dirent[i].name, WHITE);
+			else
+				/*.UC are yellow*/
+				kprint((char *)dirent[i].name, YELLOW);
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].size, WHITE);
 			kprint(" - ", WHITE); kernel_print_number((uint64_t)dirent[i].datetime, WHITE);
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].clus, WHITE);
