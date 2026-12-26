@@ -1,2 +1,4 @@
 trash
 build_ubin
+*.ubin
+*.bin

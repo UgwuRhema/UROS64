@@ -3,15 +3,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define NM_LEN 38 /*since nothfs files can only have 37 characters*/
 enum machine
 {
-  m_X86 = 0, m_ARM64, m_M68K
+  m_X86_32, m_X86_64,
+  m_ARM64, m_M68K
 };
 
+/*unrestricted binaries header*/
 struct ubin_header_t
 {
-  /*address of the kernel API pointer table*/
   uint8_t magic[3];
   uint16_t version;
   uint16_t header_size;
@@ -62,11 +62,11 @@ main(int argc, char **argv)
     fprintf(stderr, "failed to create %s\n", out_fn);
     free(code_bytes);
     code_bytes = (void*)0x0;
+    ERR;
   }
-  fseek(out, 0, SEEK_SET); /*move to beginning of output file*/
+
   fwrite(&h, sizeof(h), 1, out); /*write the header*/
-  fseek(out, sizeof(h), SEEK_SET); /*increment the offset
-				    by size of header*/
+
   fwrite(code_bytes, 1, h.code_size, out); /*then write the data/code*/
   fseek(out, 0, SEEK_SET);
   fclose(out);
@@ -95,6 +95,8 @@ get_file_bytes(FILE *stream)
   if (!stream) return;
   size = get_file_size(stream);
   bytes = malloc(size);
+  if (!bytes)
+    return (void*)0x0;
   /*read bytes*/
   fread(bytes, 1, size, stream);
   return bytes;
