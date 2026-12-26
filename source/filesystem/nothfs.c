@@ -451,8 +451,6 @@ nothfs_readdir(struct vfs_node_t *dir)
 				/*.UC are yellow*/
 				kprint((char *)dirent[i].name, WHITE);
 			kprint(" ", WHITE);
-#undef is_uc_file
-			file_count++;
 		} else {
 			kprint("Something really went wrong.\n",
 					PURPLE);
@@ -519,13 +517,12 @@ nothfs_readdir2(struct vfs_node_t *dir)
 				continue;
 			kprint("ATTR_CONTIG", WHITE); /*same thing*/
 			kprint(" - ", WHITE);
-			if (strlen((char *)dirent[i].name) < 3 
-					&& strcmp((char *)dirent[i].name +
-						strlen((char *)dirent[i].name) - 3, ".UC") == 0)
+			if (is_uc_file((char*)dirent[i].name))
 				kprint((char *)dirent[i].name, YELLOW);
 			else
 				/*.UC are yellow*/
 				kprint((char *)dirent[i].name, WHITE);
+#undef is_uc_file /*we don't need the macro again*/
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].size, WHITE);
 			kprint(" - ", WHITE); kernel_print_number((uint64_t)dirent[i].datetime, WHITE);
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].clus, WHITE);
