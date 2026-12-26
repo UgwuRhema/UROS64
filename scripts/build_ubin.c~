@@ -1,0 +1,32 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct ubin_header_t
+{
+  /*address of the kernel API pointer table*/
+  void *kernel_api_table;
+  void *program_code_start;
+};
+
+int
+main(int argc, char **argv)
+{
+  char *filename;
+  FILE *fd;
+  if (argc < 2) {
+    fprintf(stderr, "Needs a filename\n");
+    return 1;
+  }
+  filename = argv[1];
+  fd = fopen(filename, "wb");
+  if (!fd) {
+    fprintf(stderr, "could not open/create %s\n", filename);
+    return 1;
+  }
+  struct ubin_header_t h1; /*new header*/
+  /*we want to write it to the top of the file*/
+  fseek(fd, 0, SEEK_SET);
+  fwrite();
+  fclose(fd);
+  return 0;
+}
