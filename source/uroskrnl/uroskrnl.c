@@ -142,6 +142,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
     char *string = ArenaAlloc(5);
     kernel_print_log_variable("string's address: %p", ONLINE, string);
     /*?? Arena memory leaks...*/
+	nothfs_readdir(vfs_root);
 	sleep(900);
 	shell_init();
 	while (1)

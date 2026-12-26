@@ -1,13 +1,13 @@
 # unrestricted means it yours
 # figure out the building yourself
-AS := /usr/bin/nasm
+AS := $(shell command -v nasm)
 ASF := -f bin
 #at least
 #one commit
 ASF2 := -f elf64
-CC := /usr/bin/cc
+CC ?= $(shell command -v cc || command -v gcc)
 CFLAGS := -ffreestanding -c -fno-pie -fno-stack-protector -mgeneral-regs-only -nostdlib -fno-builtin -Wall -Wextra -O2 -march=x86-64 -mno-red-zone -g
-LD := /usr/bin/ld
+LD ?= $(shell command -v ld)
 LDFLAGS := -nostdlib -static
 LINK := ./source/kernel_linker_script.ld
 
@@ -106,7 +106,7 @@ kernel:
 	$(LD) $(LDFLAGS) -T $(LINK) -o $(KER) $(KE_O) $(K_O) $(VGA_O) $(FUNC_O) $(INT_O) $(HAND_O) \
 	$(APIC_O) $(SHELL_O) $(MOUSE_O) $(PMM_O) $(SOUND_O) $(VMM_O) $(HEAP_O) $(ATA_O) $(BDEV_O) \
 	$(NOTHFS_O) $(VFS_O) $(PROC_O) $(TOY_A_O)
-	objcopy -O binary $(KER) $(KERN)
+	$(shell command -v objcopy) -O binary $(KER) $(KERN)
 	cp $(KER) ./debug
 	rm -rf $(KER)
 img:

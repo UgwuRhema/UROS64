@@ -441,14 +441,17 @@ nothfs_readdir(struct vfs_node_t *dir)
 			if (dirent[i].attr & NOTHFS_ATTR_DIR) /*if we find a dir because dir's also have
 			NOTHFS_ATTR_CONTIG */
 				continue;
-			if (strlen((char *)dirent[i].name) < 3 
-					&& strcmp((char *)dirent[i].name +
-						strlen((char *)dirent[i].name) - 3, ".UC") != 0)
-				kprint((char *)dirent[i].name, WHITE);
+#define is_uc_file(filename) \
+		!(strlen(filename) < 3) \
+			&& strcmp(filename + strlen(filename) - 3, \
+					".UC") == 0 
+			if (is_uc_file((char *)dirent[i].name))
+				kprint((char *)dirent[i].name, YELLOW);
 			else
 				/*.UC are yellow*/
-				kprint((char *)dirent[i].name, YELLOW);
+				kprint((char *)dirent[i].name, WHITE);
 			kprint(" ", WHITE);
+#undef is_uc_file
 			file_count++;
 		} else {
 			kprint("Something really went wrong.\n",
@@ -518,11 +521,11 @@ nothfs_readdir2(struct vfs_node_t *dir)
 			kprint(" - ", WHITE);
 			if (strlen((char *)dirent[i].name) < 3 
 					&& strcmp((char *)dirent[i].name +
-						strlen((char *)dirent[i].name) - 3, ".UC") != 0)
-				kprint((char *)dirent[i].name, WHITE);
+						strlen((char *)dirent[i].name) - 3, ".UC") == 0)
+				kprint((char *)dirent[i].name, YELLOW);
 			else
 				/*.UC are yellow*/
-				kprint((char *)dirent[i].name, YELLOW);
+				kprint((char *)dirent[i].name, WHITE);
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].size, WHITE);
 			kprint(" - ", WHITE); kernel_print_number((uint64_t)dirent[i].datetime, WHITE);
 			kprint(" - ", WHITE); kernel_print_number(dirent[i].clus, WHITE);
