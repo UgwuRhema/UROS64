@@ -8,6 +8,12 @@
 struct ubin_binary_t;
 int32_t ubin_load_program(struct vfs_file_t *);
 
+enum machine
+{
+	m_X86_32, m_X86_64,
+	m_ARM64, m_M68K
+};
+
 /*this is an unrestricted binary header*/
 struct ubin_header_t
 {

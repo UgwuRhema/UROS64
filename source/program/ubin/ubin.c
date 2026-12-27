@@ -6,8 +6,8 @@ ubin_load_program(struct vfs_file_t *file)
 {
   uint8_t *contents;
   struct ubin_header_t *hdr;
-  int byts_rd;
-  uint64_t s_off;
+  int byts_rd; uint32_t ret;
+  uint64_t s_off, code_loc;
   if (!file || !file->node) return -1;
   if (file->node->size < sizeof(struct ubin_header_t)) return -1;
   contents = (uint8_t *)kernel_heap_malloc(file->node->size);
@@ -44,10 +44,29 @@ ubin_load_program(struct vfs_file_t *file)
 	contents = (void*)0x0;
 	return -1;
   }
+  if ((uint64_t)hdr->header_size + hdr->code_size != file->node->size) {
+      kernel_print_log_variable("ubin_loader: size validation failed",
+                                NOT_DONE);
+      kernel_heap_free(contents);
+      contents = (void*)0x0;
+      return -1;
+  }
+  if (hdr->machine != m_X86_64) {
+      kernel_print_log_variable("ubin_loader: unknown machine instructions "
+                                ", not x86-64", NOT_DONE);
+      kernel_heap_free(contents);
+      contents = (void*)0x0;
+      return -1;
+  }
+  /*since zero flags, no need to check it!*/
+  /*call the entry point of the program*/
+  code_loc = hdr->header_size + hdr->entry_offset;
+  __asm__ volatile ("call *%0" : : "r"(code_loc) : "memory");
+  __asm__ volatile ("mov %%eax, %0" : "=r"(ret) : : "eax"); /*get return val*/
   /*else it was in ubin format*/
   kprint("FILE IS A U-BINARY!!\n", GREEN);
   kernel_heap_free(contents);
   contents = (void*)0x0;
   file->offset = s_off;
-  return 0; /*success (FOR NOW!)*/
+  return ret; /*success (FOR NOW!)*/
 }
