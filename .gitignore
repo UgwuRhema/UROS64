@@ -9,6 +9,8 @@ gdb_tips.md
 *.bmp
 bootloader/new_increased_page_style
 *.elf
+qemu.log
+shit.log
 scripts/mkfs.nothfs
 resources/gristle
 *swp*
