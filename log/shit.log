@@ -1,0 +1,607 @@
+Fontconfig warning: "/home/Rhema/.config/fontconfig/fonts.conf", line 10: saw number, expected matrix
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:52:19: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:56:19: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:84:26: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:88:26: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:116:32: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:117:32: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:118:27: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:128:39: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:129:39: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:130:34: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:175:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:179:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:235:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:239:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:248:69: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:250:69: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:252:64: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.029: Theme parsing error: gtk-widgets-borders.css:349:28: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:350:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:364:28: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:370:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:378:33: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:390:33: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:402:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:414:34: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:426:40: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-borders.css:438:51: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:40:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:44:22: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:48:22: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:49:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:50:37: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:73:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:77:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:101:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:105:29: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:106:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:107:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:129:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:133:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:137:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:141:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:145:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:146:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:147:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:151:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:152:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:153:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:157:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:157:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:161:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:161:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:162:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:162:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:163:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:163:50: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:167:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:171:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:175:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:176:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.030: Theme parsing error: gtk-widgets-assets.css:180:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:181:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:185:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:185:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:189:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:189:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:213:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:217:22: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:221:22: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:222:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:223:37: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:245:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:249:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:273:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:277:22: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:278:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:279:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:301:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:305:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:309:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:313:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:317:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:318:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:319:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:323:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:324:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:325:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:329:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:329:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:333:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:333:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:334:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:334:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:335:38: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:335:50: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:339:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:343:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:347:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:348:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:352:23: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:353:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:357:19: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:357:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:361:32: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:361:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:408:48: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:409:48: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:410:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:411:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:412:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:413:37: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:426:48: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.031: Theme parsing error: gtk-widgets-assets.css:427:48: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:428:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:429:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:430:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:431:37: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:447:40: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:455:40: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:477:21: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:478:32: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:482:27: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:483:38: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:487:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:488:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:492:25: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:493:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:509:30: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:513:36: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:517:34: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets-assets.css:521:34: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:20:33: The style property GtkMenu:horizontal-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:21:31: The style property GtkMenu:vertical-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:23:32: The style property GtkMenuItem:arrow-scaling is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:24:30: The style property GtkNotebook:tab-overlap is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:47:32: The style property GtkWidget:separator-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:48:33: The style property GtkWidget:separator-height is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:49:32: The style property GtkWidget:wide-separators is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:50:30: The style property GtkWidget:focus-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:51:33: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:52:27: The style property GtkWidget:link-color is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:53:35: The style property GtkWidget:visited-link-color is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:54:41: The style property GtkWindow:decoration-button-layout is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:63:10: The 'engine' property is ignored
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:63:17: Theming engine 'unico' not found
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:103:14: not a number
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:103:14: Expected a string.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:132:33: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:169:19: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:176:19: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.032: Theme parsing error: gtk-widgets.css:195:26: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:201:26: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:270:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:271:42: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:272:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:273:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:274:57: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:286:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:287:42: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:288:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:289:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:290:57: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:305:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:324:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:345:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:366:27: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:425:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:426:50: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:427:51: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:428:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:429:50: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:430:51: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:431:39: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:432:45: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:433:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:467:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:472:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:477:39: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:487:33: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:519:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:520:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:602:27: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:613:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:644:39: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:645:42: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.033: Theme parsing error: gtk-widgets.css:668:33: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:697:23: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:701:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:702:63: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:703:63: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:704:58: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:705:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:717:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:718:63: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:719:63: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:720:58: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:721:18: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:771:38: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:799:20: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:882:20: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:891:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:951:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:952:24: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:978:10: not a number
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:978:24: Using Pango syntax for the font: style property is deprecated; please use CSS syntax
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1025:37: The style property GtkMenuItem:horizontal-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1081:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1082:40: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1083:53: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1084:55: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1085:53: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1086:55: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1087:48: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1088:50: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1089:44: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1090:46: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1091:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1092:54: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1093:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1094:54: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1095:47: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1096:49: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1097:21: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1098:23: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1103:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1104:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1105:39: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.034: Theme parsing error: gtk-widgets.css:1106:41: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1130:34: The :inconsistent pseudo-class is deprecated. Use :indeterminate instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1169:34: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1313:33: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1326:33: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1335:33: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1341:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1351:28: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1468:33: The style property GtkWidget:focus-line-width is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1485:35: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1575:19: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1576:24: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1625:32: The style property GtkWidget:wide-separators is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1637:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1638:29: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1645:37: The style property GtkMenuItem:horizontal-padding is deprecated and shouldn't be used anymore. It will be removed in a future version
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1686:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1692:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1695:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1719:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.035: Theme parsing error: gtk-widgets.css:1720:30: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:1884:28: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:1962:29: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:1963:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:1964:24: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:1999:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2004:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2009:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2034:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2035:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2036:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2037:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2038:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2039:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2043:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2044:36: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2045:31: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2051:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2052:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2053:38: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2061:39: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2064:39: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2067:34: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2096:15: The 'icon-shadow' property has been renamed to '-gtk-icon-shadow'
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2104:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2106:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2111:57: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2113:66: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2125:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2127:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2132:69: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2134:78: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2148:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2150:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2155:68: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2157:77: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2172:43: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2174:52: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.036: Theme parsing error: gtk-widgets.css:2179:68: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gtk-widgets.css:2181:77: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gtk-widgets.css:2243:13: The :insensitive pseudo-class is deprecated. Use :disabled instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gtk-widgets.css:2249:18: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gtk-widgets.css:2256:18: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: unity.css:109:15: The 'icon-shadow' property has been renamed to '-gtk-icon-shadow'
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: nautilus.css:36:47: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: nautilus.css:81:14: not a number
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: nautilus.css:81:14: Expected a string.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: nautilus.css:91:41: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gnome-panel.css:71:35: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gnome-panel.css:72:35: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gnome-panel.css:82:28: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: gnome-panel.css:83:28: The :prelight pseudo-class is deprecated. Use :hover instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: unity-greeter.css:49:30: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: unity-greeter.css:53:29: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: unity-greeter.css:58:23: The :focused pseudo-class is deprecated. Use :focus instead.
+
+(qemu-system-x86_64:3954): Gtk-WARNING **: 11:43:31.037: Theme parsing error: unity-greeter.css:59:22: The :focused pseudo-class is deprecated. Use :focus instead.

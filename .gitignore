@@ -8,7 +8,6 @@ gdb_tips.md
 *.wav
 *.bmp
 bootloader/new_increased_page_style
-*.log
 *.elf
 scripts/mkfs.nothfs
 resources/gristle
