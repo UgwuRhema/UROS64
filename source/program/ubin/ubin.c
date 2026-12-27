@@ -67,7 +67,6 @@ ubin_load_program(struct vfs_file_t *file)
   /*we would've used inline asm call functions*/
   //__asm__ volatile ("call *%1":"=a"(ret):"r"(code_loc):"some saved regs");
   /*else it was in ubin format*/
-  kprint("FILE IS A U-BINARY!!\n", GREEN);
   kernel_heap_free(contents);
   contents = (void*)0x0;
   file->offset = s_off;

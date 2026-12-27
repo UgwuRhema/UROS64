@@ -650,10 +650,13 @@ execute_command(int argc, char **argv)
 		  virtual_filesystem_close(&f);
 		  return;
 		}
-		/*just to test*/
-		(void)ubin_load_program(&f);
+		int32_t ret = ubin_load_program(&f);
+        kprint("return value: ", WHITE); kernel_print_number((uint64_t)ret, GREEN);
+        kprint("\n", WHITE);
 		virtual_filesystem_close(&f);
-	  }
+        return;
+      }
+      kernel_print_log_variable("(UTILS)load: file '%s' doesn't exist", NOT_DONE, fn);
 	  return;
 	} else if (strcmp(cmd, "cat") == 0) {
 		if (argc < 2) {
