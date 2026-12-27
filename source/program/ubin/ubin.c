@@ -60,9 +60,12 @@ ubin_load_program(struct vfs_file_t *file)
   }
   /*since zero flags, no need to check it!*/
   /*call the entry point of the program*/
-  code_loc = hdr->header_size + hdr->entry_offset;
-  __asm__ volatile ("call *%0" : : "r"(code_loc) : "memory");
-  __asm__ volatile ("mov %%eax, %0" : "=r"(ret) : : "eax"); /*get return val*/
+  code_loc = (uint64_t)(contents + hdr->header_size + hdr->entry_offset);
+  int32_t (*entry)(void) =
+      (int32_t (*)(void))(code_loc);
+  ret = entry();
+  /*we would've used inline asm call functions*/
+  //__asm__ volatile ("call *%1":"=a"(ret):"r"(code_loc):"some saved regs");
   /*else it was in ubin format*/
   kprint("FILE IS A U-BINARY!!\n", GREEN);
   kernel_heap_free(contents);
