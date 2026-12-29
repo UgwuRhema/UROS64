@@ -1,11 +1,14 @@
 	bits 64
 	global _start
 	section .text
+    API_TABLE equ 0xffff800000800000
 _start:
-	;; let's just add 2 numbers together
-	mov eax, 0x10		;16
-    ;; since ebx is a callee saved register
-	mov ecx, 0x05		;5
-	add eax, ecx 		;16 + 5
-	ret 			;since we call entry points
-				;as functions
+    ;; now let's print Hello World!
+    lea rdi, [rel text]
+    mov rsi, 0x07               ;for white
+    call API_TABLE + 0x18
+    xor eax, eax                ;zero, eax = 0
+    ret                         ;return 0
+    
+    section .data
+    text db "Hello World", 10, 0

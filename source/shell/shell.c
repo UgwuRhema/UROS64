@@ -20,11 +20,17 @@ size_t cmd_idx = 0;
 //soon to come
 //static char cwd[CWD_MAX] = "/";
 
-/*probe a file's data cluster to find its current size; the cluster is
- *zero padded so the last non-zero byte marks the end of the payload*/
 static uint64_t
 shell_probe_file_size(const uint8_t *data, uint64_t sector_size)
 {
+	if (sector_size >= sizeof(struct ubin_header_t)) {
+		const struct ubin_header_t *hdr =
+			(const struct ubin_header_t *)data;
+		if (UBIN_VALIDATE(hdr->magic)
+		    && hdr->header_size >= sizeof(struct ubin_header_t)
+		    && hdr->code_size <= UINT64_MAX - hdr->header_size)
+			return (uint64_t)hdr->header_size + hdr->code_size;
+	}
 	uint64_t end = sector_size;
 	while (end > 0 && data[end - 1] == 0)
 		end--;
