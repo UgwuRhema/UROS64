@@ -1,9 +1,28 @@
 #include "ubin.h"
 #include "../../VGA_funcs/VGA.h"
 #include "../program.h"
+#include "../../devices/sound/sound.h" /*beep() + handlers.h (sleep())*/
 #include <stdint.h>
 
 struct prog_record records[MAX_PROGS];
+
+/*map the API table page at its fixed VA and fill it (call once, maybe after
+  vmm_init), programs read it at API_TABLE_VA, slot = index * 8*/
+void
+api_table_init(void)
+{
+    void **table = (void **)API_TABLE_VA;
+    if (vmm_map(API_TABLE_VA, API_TABLE_PHYS, PTE_WRITABLE) != 0)
+        panic();
+    memset(table, 0, PAGE_SIZE);
+    table[API_MAGIC_SLOT] = (void *)(uintptr_t)API_MAGIC;
+    table[API_VERSION_SLOT] = (void *)(uintptr_t)API_VERSION;
+    table[API_COUNT_SLOT] = (void *)(uintptr_t)API_FN_COUNT;
+    table[API_KPRINT] = (void *)kprint;
+    table[API_PUTCHAR] = (void *)kernel_print_character;
+    table[API_SLEEP] = (void *)sleep;
+    table[API_BEEP] = (void *)beep;
+}
 
 /*unmap and free every page in a record, then mark it free*/
 static void

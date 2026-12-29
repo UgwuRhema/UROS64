@@ -175,11 +175,11 @@ kernel_print_log_variable(const char *fmt, enum status s, ...)
 	va_end(args);
 	kprint(" [", WHITE);
 	if (s == DONE)
-		kprint("d", GREEN);
+		kprint("good", GREEN);
 	else if (s == NOT_DONE)
 		kprint("fail", PURPLE);
 	else
-		kprint("o", GREEN);
+		kprint("active", GREEN);
 	kprint("] \n", WHITE);
 }
 

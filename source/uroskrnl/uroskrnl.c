@@ -89,6 +89,8 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(MEM)VMM Dump Test. ", ONLINE);
 	vmm_test();
 	kernel_print_log_variable("(MEM)4-Level Paging Walk, Map, Unmap and Translate Online. ", ONLINE);
+	api_table_init();
+	kernel_print_log_variable("(API)Kernel API Pointer Table Online. ", ONLINE);
 	sleep(100);
 	kernel_heap_initialize(256); /* Initialization of the kernel heap, 256 Pages for now! */
 	kernel_print_log_variable("(MEM)Kernel Heap Initialized and Online. ", DONE);
@@ -126,11 +128,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kernel_print_log_variable("(NOTHFS)File Operations Online. (create, lookup, read, write, delete, readdir) ", ONLINE);
 	kernel_print_log_variable("(VFS)Path Resolution and Open/Read/Close Layer Online. ", ONLINE);
 	sleep(100);
-	/*let's bake the dirent test directly for debugging purposes*/
-	kernel_print_log_variable("(UTILS)USH Command Dispatcher and Argument Tokenizer Online. ", ONLINE);
-	kernel_print_log_variable("(UTILS)Starting shell...", ONLINE);
-    /*finish strtok test*/
-    /*let's test the op kernel_print_log_variable*/
+	/*let's test the op kernel_print_log_variable*/
 	int *ptr = (int *)kernel_heap_malloc(sizeof(int));
 	*ptr = 16;
 	/*this should print an address relative to VMM base*/
@@ -145,6 +143,9 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
     kernel_print_log_variable("string's address: %p", ONLINE, string);
     /*?? Arena memory lfeaks...*/
 	kernel_print_log_variable("Size of programs space: %d", DONE, HEAP_START_ADDR - PROG_BASE);
+	kernel_print_log_variable("(UBIN)U-binary loader online, loads and executes ubins", DONE);
+	kernel_print_log_variable("(UTILS)USH Command Dispatcher and Argument Tokenizer Online. ", ONLINE);
+	kernel_print_log_variable("(UTILS)Starting shell...", ONLINE);
 	sleep(900);
 	shell_init();
 	while (1)

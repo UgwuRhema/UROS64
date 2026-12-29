@@ -24,6 +24,26 @@ struct prog_record
 
 extern struct prog_record records[MAX_PROGS];
 
-//extern void (*api_ptr_table[])(void *);
+/*kernel API table, fixed VA below the program region, backed by the
+  physical 0x7000 page (dead boot-sector page, reserved by pmm_init)*/
+#define API_TABLE_VA (VMM_BASE + 0x00800000ULL)
+#define API_TABLE_PHYS 0x7000ULL
+#define API_MAGIC 0x49504155ULL /*"UAPI" little-endian*/
+#define API_VERSION 1ULL
+
+/*slot indexes, append only*/
+enum api_slot
+{
+    API_MAGIC_SLOT = 0,
+    API_VERSION_SLOT,
+    API_COUNT_SLOT, /*number of function slots following the header*/
+    API_KPRINT,
+    API_PUTCHAR,
+    API_SLEEP,
+    API_BEEP,
+    API_FN_COUNT /*total function slots*/
+};
+
+extern void api_table_init(void);
 
 #endif /*PROG_H*/
