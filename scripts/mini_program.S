@@ -6,7 +6,8 @@ _start:
     ;; now let's print Hello World!
     lea rdi, [rel text]
     mov rsi, 0x07               ;for white
-    call API_TABLE + 0x18
+    mov rax, API_TABLE
+    call [rax + 0x18]
     xor eax, eax                ;zero, eax = 0
     ret                         ;return 0
     
