@@ -1,20 +1,31 @@
 #include "ubin.h"
 #include "../../VGA_funcs/VGA.h"
+#include "../program.h"
 
+/*this loads programs on the heap at a best-fit address
+ * , that is not decent for programs and processes*/
 int32_t
 ubin_load_program(struct vfs_file_t *file)
 {
+    void *page;
   uint8_t *contents;
   struct ubin_header_t *hdr;
   int byts_rd; uint32_t ret;
-  uint64_t s_off, code_loc;
+  uint64_t s_off, code_loc, aligned_size, pages = 1;
+    uint64_t prog_addr;
   if (!file || !file->node) return -1;
   if (file->node->size < sizeof(struct ubin_header_t)) return -1;
-  contents = (uint8_t *)kernel_heap_malloc(file->node->size);
-  if (!contents) {
-	kprint("ubin_loader: couldn't allocate memory\n", PURPLE);
-	return -1;
-  }
+    /*align the size to that of a 4KiB page*/
+    aligned_size = (file->node->size + (PAGE_SIZE - 1)) & ~(PAGE_SIZE - 1);
+    if (aligned_size > PAGE_SIZE) pages++;
+    for (int i = 0; i < pages; ++i) {
+        prog_addr = PROG_BASE + i * PAGE_SIZE;
+        page = pmm_alloc(); if (!page) panic();
+        if (vmm_map(prog_addr, (uint64_t)page, PTE_WRITABLE) != 0) {
+            panic();
+        }
+    }
+    kernel_print_hexadecimal(prog_addr, WHITE);
   s_off = file->offset;
   file->offset = 0;
   byts_rd = virtual_filesystem_read(file, contents, file->node->size);
