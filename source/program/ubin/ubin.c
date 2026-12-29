@@ -5,14 +5,29 @@
 
 struct prog_record records[MAX_PROGS];
 
+/*unmap and free every page in a record, then mark it free*/
+static void
+ubin_unload_slot(int slot)
+{
+    for (uint64_t p = 0; p < records[slot].page_count; ++p) {
+        uint64_t va = records[slot].base_va + p * PAGE_SIZE;
+        uint64_t phys = vmm_translate(va); /*before unmapping!*/
+        vmm_unmap(va);
+        if (phys)
+            pmm_free((void *)phys);
+    }
+    records[slot].state = FREE;
+}
+
 /*this loads programs on the heap at a best-fit address
  * , that is not decent for programs and processes*/
 int32_t
 ubin_load_program(struct vfs_file_t *file)
 {
-    void *page;
-    int slot = -1;
+    void *page; struct ubin_header_t *hdr;
+    int slot = -1, byts_rd;
     uint64_t prog_vaddr, aligned_size, pages = 1;
+    uint64_t s_off, code_loc; uint8_t *conts; /*contents*/
     if (!file || !file->node) return -1;
     /*size must be aligned to a physical page*/
     if (file->node->size < sizeof(struct ubin_header_t)) return -1;
@@ -58,6 +73,48 @@ ubin_load_program(struct vfs_file_t *file)
             panic();
         }
     }
+    conts = (uint8_t *)records[slot].base_va;
+    memset(conts, 0, aligned_size); /*frames come back dirty*/
+    s_off = file->offset;
+    file->offset = 0;
+    byts_rd = virtual_filesystem_read(file, conts, file->node->size);
+    if (byts_rd < 0 || (uint64_t)byts_rd != file->node->size) {
+        kernel_print_log_variable("ubin_loader: couldn't read binary contents of %s",
+                                  NOT_DONE, file->node->name);
+        goto fail;
+    }
+    hdr = (struct ubin_header_t *)conts;
+    if (!UBIN_VALIDATE(hdr->magic)) {
+        kernel_print_log_variable("ubin_loader: unknown file format, not ubin",
+                                  NOT_DONE);
+        goto fail;
+    }
+    if (hdr->header_size + hdr->code_size != file->node->size) {
+        kernel_print_log_variable("ubin_loader: size validation of ubin failed",
+                                  NOT_DONE);
+        goto fail;
+    }
+    if (hdr->machine != m_X86_64) {
+        kernel_print_log_variable("ubin_loader: unknown machine type",
+                                  NOT_DONE);
+        goto fail;
+    }
+    if (hdr->header_size < sizeof(struct ubin_header_t)
+        || hdr->entry_offset >= hdr->code_size) {
+        kernel_print_log_variable("ubin_loader: entry point out of bounds",
+                                  NOT_DONE);
+        goto fail;
+    }
     records[slot].state = LOADED;
-    return 0;
+    code_loc = (uint64_t)(conts + hdr->header_size + hdr->entry_offset);
+    int (*entry)(void) =
+        (int (*)(void))(code_loc);
+    int32_t prog_ret = entry();
+    ubin_unload_slot(slot);
+    file->offset = s_off;
+    return prog_ret;
+fail:
+    ubin_unload_slot(slot);
+    file->offset = s_off;
+    return -1;
 }
