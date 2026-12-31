@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 /*8x16 fonts*/
-#include "font8x16.h"
+#include "font5x8.h"
 
 /*the VGA linear framebuffer for graphics
  * text was 0xb8000*/
