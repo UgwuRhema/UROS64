@@ -1,4 +1,5 @@
 #include "nothfs.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "../functions/functions.h"
 #include "../VGA_funcs/VGA.h"
 #include "blockdev.h"
@@ -33,25 +34,25 @@ err_handle(int err, const char *str)
 		case -N_OK:
 			break;
 		case -N_BAD_DEVICE:
-			kernel_print_log_variable("%s: bad io/block device", NOT_DONE, str);
+			_print_log_variable("%s: bad io/block device", NOT_DONE, str);
 			break;
 		case -N_ERR:
-			kernel_print_log_variable("%s: encountered error, something went wrong", NOT_DONE, str);
+			_print_log_variable("%s: encountered error, something went wrong", NOT_DONE, str);
 			break;
 		case -N_MALLOC_FAIL:
-			kernel_print_log_variable("%s: failed to allocate memory", NOT_DONE, str);
+			_print_log_variable("%s: failed to allocate memory", NOT_DONE, str);
 			break;
 		case -N_BOUNDS_CHECK:
-			kernel_print_log_variable("%s: bounds breached", NOT_DONE, str);
+			_print_log_variable("%s: bounds breached", NOT_DONE, str);
 			break;
 		case -N_WRITE_FAIL:
-			kernel_print_log_variable("%s: block device write failure", NOT_DONE, str);
+			_print_log_variable("%s: block device write failure", NOT_DONE, str);
 			break;
 		case -N_READ_FAIL:
-			kernel_print_log_variable("%s: block device read failure", NOT_DONE, str);
+			_print_log_variable("%s: block device read failure", NOT_DONE, str);
 			break;
 		default:
-			kernel_print_log_variable("unknow error", NOT_DONE);
+			_print_log_variable("unknow error", NOT_DONE);
 			break;
 	}
 	return;
@@ -89,7 +90,7 @@ noth_filesystem_mount(struct block_device *dev)
 	}
 	if (dev->read(dev, NOTHFS_VOLUME_LBA + sb.bitmap_start, sb.bitmap_sectors, buf) != 0)
 	{
-		kernel_print_log_variable("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
+		_print_log_variable("(NOTHFS)Failed to read bitmap from LBA %d\n", NOT_DONE,
 				NOTHFS_DIR_SECTORS + sb.bitmap_start);
 		/*only free a buffer we just allocated; a reused bitmap stays valid*/
 		if (allocated)
@@ -115,7 +116,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		return -N_ERR;
 	if (file->node->flags != VFS_FILE)
 	{
-		kernel_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
+		_print_log_variable("noth_filesystem_write: not a file", NOT_DONE);
 		return -N_ERR;
 	}
 	if (!nothfs_root.dev)
@@ -130,7 +131,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 		sec_size = NOTHFS_SECTOR_SIZE;
 	if (size > sec_size)
 	{
-		kernel_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
+		_print_log_variable("too large text, can only write %d bytes", NOT_DONE, sec_size);
 		return -N_BOUNDS_CHECK;
 	}
 	/*only the first sector is supported for now, and one write may not
@@ -138,7 +139,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	uint64_t byte_offset = file->offset % sec_size;
 	if (file->offset / sec_size != 0 || byte_offset + size > sec_size)
 	{
-		kernel_print_log_variable("noth_filesystem_write: write out of range", NOT_DONE);
+		_print_log_variable("noth_filesystem_write: write out of range", NOT_DONE);
 		return -N_BOUNDS_CHECK;
 	}
 	uint64_t lba = nothfs_root.volume_start_lba + clus;
@@ -160,7 +161,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	if (nothfs_root.dev->read(nothfs_root.dev, file_dirent_lba,
 				NOTHFS_DIR_SECTORS, buf) != 0)
 	{
-		kernel_print_log_variable("noth_write: failed to read file's parent directory", NOT_DONE);
+		_print_log_variable("noth_write: failed to read file's parent directory", NOT_DONE);
 		kernel_heap_free(buf);
 		return -N_READ_FAIL;
 	}
@@ -182,7 +183,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	}
 	if (slot < 0)
 	{
-		kernel_print_log_variable("noth_write: couldn't find %s", NOT_DONE, node_name);
+		_print_log_variable("noth_write: couldn't find %s", NOT_DONE, node_name);
 		kernel_heap_free(buf);
 		return -N_ERR;
 	}
@@ -208,7 +209,7 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	memcpy(text + byte_offset, buffer, size);
 	if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, text) != 0)
 	{
-		kernel_print_log_variable("noth_filesystem_write: couldn't write to file %s", NOT_DONE, node_name);
+		_print_log_variable("noth_filesystem_write: couldn't write to file %s", NOT_DONE, node_name);
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
@@ -220,11 +221,11 @@ noth_filesystem_write(struct vfs_file_t *file, void *buffer, uint64_t size)
 	if (nothfs_root.dev->write(nothfs_root.dev, file_dirent_lba,
 				NOTHFS_DIR_SECTORS, buf) != 0)
 	{
-		kernel_print_log_variable("noth_write: failed to write dirent of %s, restoring data", NOT_DONE, node_name);
+		_print_log_variable("noth_write: failed to write dirent of %s, restoring data", NOT_DONE, node_name);
 		/*best effort rollback, undo the data write so the dirent still
 		 *describes what is really on disk*/
 		if (nothfs_root.dev->write(nothfs_root.dev, lba, 1, old_text) != 0)
-			kernel_print_log_variable("noth_write: rollback of %s failed too", NOT_DONE, node_name);
+			_print_log_variable("noth_write: rollback of %s failed too", NOT_DONE, node_name);
 		kernel_heap_free(text);
 		kernel_heap_free(old_text);
 		kernel_heap_free(buf);
@@ -288,7 +289,7 @@ noth_filesystem_update_size(struct vfs_node_t *node, uint64_t new_size)
 	}
 	if (slot < 0)
 	{
-		kernel_print_log_variable("nothfs_update_size: couldn't find %s",
+		_print_log_variable("nothfs_update_size: couldn't find %s",
 				NOT_DONE, node_name);
 		kernel_heap_free(buf);
 		return -N_ERR;
@@ -435,32 +436,32 @@ nothfs_free_sector(uint64_t sector)
 void
 noth_filesystem_test(void)
 {
-	kernel_print_log_variable("(DRV)Drive Test", DONE);
+	_print_log_variable("(DRV)Drive Test", DONE);
 	struct block_device *disk = block_device_get_primary();
 	if (!disk)
 	{
-		kernel_print_log_variable("NULL blockdevice", NOT_DONE);
+		_print_log_variable("NULL blockdevice", NOT_DONE);
 		return;
 	}
 	int mnt = noth_filesystem_mount(disk);
 	err_handle(mnt, "noth_filesystem_mount");
 	if (mnt == 0) {
-		kprint("Signature: ", PURPLE);
-		kprint((char *)nothfs_root.superblock.signature, WHITE);
-		kprint("\n", WHITE);
-		kprint("Version: ", PURPLE);
-		kernel_print_number((uint64_t)nothfs_root.superblock.version, GREEN); kprint("\n", WHITE);
-		kprint("Unique-Id: ", PURPLE); kernel_print_hexadecimal(nothfs_root.superblock.unique_id, WHITE);
-		kprint("\n", WHITE);
-		kprint("Root Start: ", PURPLE);
-		kernel_print_number(nothfs_root.superblock.root_start, GREEN); kprint("\n", WHITE);
-		kprint("Sector Size: ", PURPLE);
-		kernel_print_number((uint64_t)nothfs_root.superblock.sector_size, GREEN); kprint("\n", WHITE);
+		_print("Signature: ", PURPLE);
+		_print((char *)nothfs_root.superblock.signature, WHITE);
+		_print("\n", WHITE);
+		_print("Version: ", PURPLE);
+		_print_number((uint64_t)nothfs_root.superblock.version, GREEN); _print("\n", WHITE);
+		_print("Unique-Id: ", PURPLE); _print_hexadecimal(nothfs_root.superblock.unique_id, WHITE);
+		_print("\n", WHITE);
+		_print("Root Start: ", PURPLE);
+		_print_number(nothfs_root.superblock.root_start, GREEN); _print("\n", WHITE);
+		_print("Sector Size: ", PURPLE);
+		_print_number((uint64_t)nothfs_root.superblock.sector_size, GREEN); _print("\n", WHITE);
 	} else if (mnt == -N_ERR) {
-		kernel_print_log_variable("Disk is not formatted to NothFS, Signatures don't match", NOT_DONE);
+		_print_log_variable("Disk is not formatted to NothFS, Signatures don't match", NOT_DONE);
 		return;
 	} else {
-		kernel_print_log_variable("Failed to mount block device", NOT_DONE);
+		_print_log_variable("Failed to mount block device", NOT_DONE);
 		return;
 	}
 }
@@ -500,8 +501,8 @@ nothfs_readdir(struct vfs_node_t *dir)
 		if (dirent[i].attr & NOTHFS_ATTR_DIR)
 		{
 			/*every directory is 2 sectors?*/
-			kprint((char *)dirent[i].name, BLUE);
-			kprint(" ", WHITE);
+			_print((char *)dirent[i].name, BLUE);
+			_print(" ", WHITE);
 			file_count++; /*a directory is still a file*/
 		}
 		if (dirent[i].attr & NOTHFS_ATTR_CONTIG) {
@@ -513,19 +514,19 @@ nothfs_readdir(struct vfs_node_t *dir)
 			&& strcmp(filename + strlen(filename) - 3, \
 					".UC") == 0 
 			if (is_uc_file((char *)dirent[i].name))
-				kprint((char *)dirent[i].name, YELLOW);
+				_print((char *)dirent[i].name, YELLOW);
 			else
 				/*.UC are yellow*/
-				kprint((char *)dirent[i].name, WHITE);
-			kprint(" ", WHITE);
+				_print((char *)dirent[i].name, WHITE);
+			_print(" ", WHITE);
 		} else {
-			kprint("Something really went wrong.\n",
+			_print("Something really went wrong.\n",
 					PURPLE);
 			kernel_heap_free(buffer);
 			return -N_ERR;
 		}
 	}
-	kernel_print_character('\n', WHITE);
+	_put_char('\n', WHITE);
 	kernel_heap_free(buffer);
 	return file_count;
 }
@@ -564,41 +565,41 @@ nothfs_readdir2(struct vfs_node_t *dir)
 		if (dirent[i].attr & NOTHFS_ATTR_DIR)
 		{
 			/*every directory is 2 sectors?*/
-			kprint("ATTR_DIR", WHITE);/*file-type attribute*/
-			kprint(" - ", WHITE);
-			kprint((char *)dirent[i].name, BLUE);
-			kprint(" - ", WHITE); kernel_print_number(dirent[i].size, WHITE);
-			kprint(" - ", WHITE);
-			kernel_print_number(dirent[i].datetime,
+			_print("ATTR_DIR", WHITE);/*file-type attribute*/
+			_print(" - ", WHITE);
+			_print((char *)dirent[i].name, BLUE);
+			_print(" - ", WHITE); _print_number(dirent[i].size, WHITE);
+			_print(" - ", WHITE);
+			_print_number(dirent[i].datetime,
 						WHITE);
 			/*let's add clus and the lba for the cluster*/
-			kprint(" - ", WHITE); kernel_print_number(dirent[i].clus, WHITE);
-			kprint(" - ", WHITE); kernel_print_number(nothfs_root.volume_start_lba + dirent[i].clus,
+			_print(" - ", WHITE); _print_number(dirent[i].clus, WHITE);
+			_print(" - ", WHITE); _print_number(nothfs_root.volume_start_lba + dirent[i].clus,
 					WHITE);
-			kprint("\n", WHITE);
+			_print("\n", WHITE);
 			file_count++;
 		}
 		if (dirent[i].attr & NOTHFS_ATTR_CONTIG) {
 			if (dirent[i].attr & NOTHFS_ATTR_DIR) /*if we find a dir because dir's also have
 			NOTHFS_ATTR_CONTIG */
 				continue;
-			kprint("ATTR_CONTIG", WHITE); /*same thing*/
-			kprint(" - ", WHITE);
+			_print("ATTR_CONTIG", WHITE); /*same thing*/
+			_print(" - ", WHITE);
 			if (is_uc_file((char*)dirent[i].name))
-				kprint((char *)dirent[i].name, YELLOW);
+				_print((char *)dirent[i].name, YELLOW);
 			else
 				/*.UC are yellow*/
-				kprint((char *)dirent[i].name, WHITE);
+				_print((char *)dirent[i].name, WHITE);
 #undef is_uc_file /*we don't need the macro again*/
-			kprint(" - ", WHITE); kernel_print_number(dirent[i].size, WHITE);
-			kprint(" - ", WHITE); kernel_print_number((uint64_t)dirent[i].datetime, WHITE);
-			kprint(" - ", WHITE); kernel_print_number(dirent[i].clus, WHITE);
-			kprint(" - ", WHITE); kernel_print_number(nothfs_root.volume_start_lba + dirent[i].clus,
+			_print(" - ", WHITE); _print_number(dirent[i].size, WHITE);
+			_print(" - ", WHITE); _print_number((uint64_t)dirent[i].datetime, WHITE);
+			_print(" - ", WHITE); _print_number(dirent[i].clus, WHITE);
+			_print(" - ", WHITE); _print_number(nothfs_root.volume_start_lba + dirent[i].clus,
 					WHITE);
-			kprint("\n", WHITE);
+			_print("\n", WHITE);
             file_count++; /*haha i alos forgot to increment for files*/
 		} else {
-			kprint("Not a File\n", PURPLE); /*this is a lie*/
+			_print("Not a File\n", PURPLE); /*this is a lie*/
 		}
 	}
 	kernel_heap_free(buffer);
@@ -619,7 +620,7 @@ fake_nothfs_dirent_test(int add)
 	struct nothfs_dirent_t *dummy = (struct nothfs_dirent_t *)buffer;
 	uint32_t dirent_lba = (uint32_t)(nothfs_root.volume_start_lba + nothfs_root.superblock.root_start + add);
 	uint64_t data_lba = nothfs_root.volume_start_lba + test_clus;/*where clus actually points on disk*/
-	kernel_print_number((uint64_t)dirent_lba, WHITE);
+	_print_number((uint64_t)dirent_lba, WHITE);
 	dummy->attr = NOTHFS_ATTR_CONTIG;
 	kernel_string_copy((char *)dummy->name, "book.txt");
 	dummy->clus = test_clus;
@@ -630,7 +631,7 @@ fake_nothfs_dirent_test(int add)
 	/*write the card into the root directory*/
 	int a = nothfs_root.dev->write(nothfs_root.dev, dirent_lba, 1, buffer);
 	if (a != 0) {
-		kernel_print_log_variable("Fake-nothfs_dirent_t_test_fail. ", NOT_DONE);
+		_print_log_variable("Fake-nothfs_dirent_t_test_fail. ", NOT_DONE);
 		return;
 	}
 	/*write the file data as well, so the test is self-contained*/
@@ -638,7 +639,7 @@ fake_nothfs_dirent_test(int add)
 	kernel_string_copy((char *)buffer, payload);
 	a = nothfs_root.dev->write(nothfs_root.dev, data_lba, 1, buffer);
 	if (a != 0)
-		kernel_print_log_variable("Fake-nothfs_data_test_fail. ", NOT_DONE);
+		_print_log_variable("Fake-nothfs_data_test_fail. ", NOT_DONE);
 	/*we will now create anothre fake dirent*/
 	/*this new nothfs_dirent will have attribute NOTHFS_DIR | NOTHFS_CONTIG to represent
 	 * a directory */
@@ -649,7 +650,7 @@ fake_nothfs_dirent_test(int add)
 	uint32_t dirent2_lba = (uint32_t)(nothfs_root.volume_start_lba + nothfs_root.superblock.root_start + 1 + add);/*the next sector after
 	the root dir, LBA 263*/
 	uint64_t data_lba2 = nothfs_root.volume_start_lba + test_clus2;/*LBA 276*/
-	kprint(" ", WHITE);kernel_print_number((uint64_t)dirent2_lba, WHITE);
+	_print(" ", WHITE);_print_number((uint64_t)dirent2_lba, WHITE);
 	dummy_dir->attr = NOTHFS_ATTR_DIR | NOTHFS_ATTR_CONTIG;
 	kernel_string_copy((char *)dummy_dir->name, "docs");
 	dummy_dir->clus = test_clus2;
@@ -658,7 +659,7 @@ fake_nothfs_dirent_test(int add)
 	int b = nothfs_root.dev->write(nothfs_root.dev, dirent2_lba, 1, another_buffer);
 	if (b != 0)
 	{
-		kernel_print_log_variable("Fake-nothfs_dirent2_test failure. ", NOT_DONE);
+		_print_log_variable("Fake-nothfs_dirent2_test failure. ", NOT_DONE);
 		return;
 	}
 	/*has no data yet*/
@@ -673,7 +674,7 @@ fake_nothfs_dirent_test(int add)
 	/*for some reason i feel like this should be relative to it's underlying dir
 	 * that is in this case docs clus...that file data should be at dirent2_lba + test_clus3 */
 	uint64_t file_data = nothfs_root.volume_start_lba + test_clus3;
-	kprint("", WHITE); kernel_print_number((uint64_t)file_lba, WHITE);
+	_print("", WHITE); _print_number((uint64_t)file_lba, WHITE);
 	file->attr = NOTHFS_ATTR_CONTIG;
 	kernel_string_copy((char *)file->name, "docs_file.txt");
 	file->clus = test_clus3;
@@ -681,7 +682,7 @@ fake_nothfs_dirent_test(int add)
 	file->datetime = 122923112026;/*FIX: from file->size to file->datetime*/
 	if (nothfs_root.dev->write(nothfs_root.dev, file_lba, 1, buffer3) != 0)
 	{
-		kernel_print_log_variable("NOthfs_test write failure! ", NOT_DONE);
+		_print_log_variable("NOthfs_test write failure! ", NOT_DONE);
 		return;
 	}
 	/*let's write the data while we can*/
@@ -689,7 +690,7 @@ fake_nothfs_dirent_test(int add)
 	kernel_string_copy((char *)buffer3, payload2);
 	if (nothfs_root.dev->write(nothfs_root.dev, file_data, 1, buffer3) != 0)
 	{
-		kernel_print_log_variable("Failed to write file data to specifide cluster\n", NOT_DONE);
+		_print_log_variable("Failed to write file data to specifide cluster\n", NOT_DONE);
 		return;
 	}
 }
@@ -718,7 +719,7 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 	{
 		kernel_heap_free(buffer);
-		kernel_print_log_variable("Failed to read into buffer", NOT_DONE);
+		_print_log_variable("Failed to read into buffer", NOT_DONE);
 		return NULL;
 	}
 	dirent = (struct nothfs_dirent_t *)buffer;
@@ -737,7 +738,7 @@ noth_filesystem_create(struct vfs_node_t *parent, const char *name, uint16_t fla
 		free sector, it marks `clus` used before returning*/
 		if (clus == UINT64_MAX) /*if the disk is filled*/
 		{
-			kprint("DISK FULL, cannot create new file", PURPLE);
+			_print("DISK FULL, cannot create new file", PURPLE);
 			break;
 		}
         if (flags & NOTHFS_ATTR_DIR)
@@ -818,7 +819,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 	if (nothfs_root.dev->read(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 	{
 		kernel_heap_free(buffer);
-		kernel_print_log_variable("Failed to read into buffer", NOT_DONE);
+		_print_log_variable("Failed to read into buffer", NOT_DONE);
 		return -N_READ_FAIL;
 	}
 	uint64_t number_of_sec = 0;
@@ -861,7 +862,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
                         /*there exists directories? we do not delete for now*/
                         kernel_heap_free(temp_buffer);
                         kernel_heap_free(buffer);
-                        kernel_print_log_variable("noth_delete: directory %s is not empty, cannot delete",
+                        _print_log_variable("noth_delete: directory %s is not empty, cannot delete",
                             NOT_DONE, file_name);
                         return -N_ERR;
                     }
@@ -879,7 +880,7 @@ noth_filesystem_delete(struct vfs_node_t *dir, const char *file_name)
 			/*that is all, now we write back to disk*/
 			if (nothfs_root.dev->write(nothfs_root.dev, lba, NOTHFS_DIR_SECTORS, buffer) != 0)
 			{
-				kernel_print_log_variable("Something went wrong in noth_filesystem_delete", NOT_DONE);
+				_print_log_variable("Something went wrong in noth_filesystem_delete", NOT_DONE);
 			        /*we leave the cluster allocated right, if we just return immediatel on failure*/	
                     kernel_heap_free(buffer);
 				return -N_WRITE_FAIL;

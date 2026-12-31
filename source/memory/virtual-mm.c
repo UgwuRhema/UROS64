@@ -1,4 +1,5 @@
 #include "virtual-mm.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "../VGA_funcs/VGA.h"
 
 static u64 *kernel_pml4; /* whatever CR3 points at after boot */
@@ -95,22 +96,22 @@ vmm_translate(u64 virt)
 void
 vmm_test(void)
 {
-	kprint("Starting the VMM TEST!\n", PURPLE);
+	_print("Starting the VMM TEST!\n", PURPLE);
 	void *phys = pmm_alloc();
 	u64 virt = VMM_BASE + 0x1000;
-	kprint("phys=", WHITE); kernel_print_hexadecimal((u64)phys, GREEN); kprint("\n", WHITE);
-	kprint("virt=", WHITE); kernel_print_hexadecimal(virt, PURPLE); kprint("\n", WHITE);
+	_print("phys=", WHITE); _print_hexadecimal((u64)phys, GREEN); _print("\n", WHITE);
+	_print("virt=", WHITE); _print_hexadecimal(virt, PURPLE); _print("\n", WHITE);
 	vmm_map(virt, (u64)phys, PTE_WRITABLE);
-	kprint("translated=", WHITE); kernel_print_hexadecimal(vmm_translate(virt), GREEN);
-	kprint("\n", WHITE);
+	_print("translated=", WHITE); _print_hexadecimal(vmm_translate(virt), GREEN);
+	_print("\n", WHITE);
 	*(volatile u64 *)virt = 0xCAFEBABE12345678ULL;
-	kprint("readback=", WHITE);
-	kernel_print_hexadecimal(*(volatile u64 *)virt, PURPLE); kprint("\n", WHITE);
+	_print("readback=", WHITE);
+	_print_hexadecimal(*(volatile u64 *)virt, PURPLE); _print("\n", WHITE);
 	if (*(volatile u64 *)virt == 0xCAFEBABE12345678ULL)
 	{
-		kprint("VMM: pass\n", GREEN);
+		_print("VMM: pass\n", GREEN);
 	} else {
-		kprint("VMM: fail\n", PURPLE);
+		_print("VMM: fail\n", PURPLE);
 	}
 	vmm_unmap(virt);
 	pmm_free(phys);

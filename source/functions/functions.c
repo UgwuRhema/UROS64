@@ -1,4 +1,5 @@
 #include "functions.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "../VGA_funcs/VGA.h"
 #include <stddef.h>
 
@@ -324,7 +325,7 @@ void
 panic(void)
 {
 	clear_screen();
-	kprint("The Kernel has gone into a Panic!\n", PURPLE);
+	_print("The Kernel has gone into a Panic!\n", PURPLE);
 	__asm__ volatile ("cli");
 	while (1)
 		__asm__ volatile ("hlt");

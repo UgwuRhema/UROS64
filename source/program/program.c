@@ -13,8 +13,8 @@
 //   table[API_MAGIC_SLOT] = (void *)(uintptr_t)API_MAGIC;
 //   table[API_VERSION_SLOT] = (void *)(uintptr_t)API_VERSION;
 //   table[API_COUNT_SLOT] = (void *)(uintptr_t)API_FN_COUNT;
-//   table[API_KPRINT] = (void *)kprint;
-//   table[API_PUTCHAR] = (void *)kernel_print_character;
+//   table[API_KPRINT] = (void *)_print;
+//   table[API_PUTCHAR] = (void *)_put_char;
 //   table[API_SLEEP] = (void *)sleep;
 //   table[API_BEEP] = (void *)beep;
 //

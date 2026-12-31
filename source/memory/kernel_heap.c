@@ -1,4 +1,5 @@
 #include "kernel_heap.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "../VGA_funcs/VGA.h"
 
 static struct header_t *heap_start = NULL;
@@ -126,7 +127,7 @@ kernel_heap_free(void *ptr)
 	struct header_t *header = (struct header_t *)((char *)ptr - sizeof(struct header_t));
 	if (!header)
 	{
-		kprint("Kernel_heap_free failed because the hader is NULL\n", BLUE);
+		_print("Kernel_heap_free failed because the hader is NULL\n", BLUE);
 		__asm__ volatile ("cli");
 		while (1)
 			__asm__ volatile ("hlt");
@@ -183,18 +184,18 @@ heap_walk(void)
 	struct header_t *curr = heap_start;
 	while (curr)
 	{
-		kprint("is_free= ", WHITE); kernel_print_number((uint64_t)curr->is_free,GREEN);
+		_print("is_free= ", WHITE); _print_number((uint64_t)curr->is_free,GREEN);
 		if (curr->size < 1024){
-			kprint(" size= ", WHITE); kernel_print_number((uint64_t)curr->size, GREEN); kprint(" B", WHITE);
+			_print(" size= ", WHITE); _print_number((uint64_t)curr->size, GREEN); _print(" B", WHITE);
 		} else if (curr->size > 1024000) {
-			kprint(" size= ", WHITE); kernel_print_number((uint64_t)curr->size / 1024000, GREEN); kprint(" MiB", WHITE);
+			_print(" size= ", WHITE); _print_number((uint64_t)curr->size / 1024000, GREEN); _print(" MiB", WHITE);
 		} else {
-			kprint(" size= ", WHITE); kernel_print_number(((uint64_t)curr->size / 1024), GREEN);
-			kprint(" KiB", WHITE);
+			_print(" size= ", WHITE); _print_number(((uint64_t)curr->size / 1024), GREEN);
+			_print(" KiB", WHITE);
 		}
-		kprint(" address= ", WHITE); kernel_print_hexadecimal((uint64_t)curr, GREEN);
-		kprint(" m= ", WHITE); kernel_print_hexadecimal((uint64_t)curr->magic, GREEN);
-		kprint("\n", WHITE);
+		_print(" address= ", WHITE); _print_hexadecimal((uint64_t)curr, GREEN);
+		_print(" m= ", WHITE); _print_hexadecimal((uint64_t)curr->magic, GREEN);
+		_print("\n", WHITE);
 		if (!curr->next)
 			break;
 		curr = curr->next;

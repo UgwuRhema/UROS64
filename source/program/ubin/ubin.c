@@ -1,4 +1,5 @@
 #include "ubin.h"
+#include "../../VGA_funcs/mode_13h/mode_13h.h"
 #include "../../VGA_funcs/VGA.h"
 #include "../program.h"
 #include "../../devices/sound/sound.h" /*beep() + handlers.h (sleep())*/
@@ -18,8 +19,8 @@ api_table_init(void)
     table[API_MAGIC_SLOT] = (void *)(uintptr_t)API_MAGIC;
     table[API_VERSION_SLOT] = (void *)(uintptr_t)API_VERSION;
     table[API_COUNT_SLOT] = (void *)(uintptr_t)API_FN_COUNT;
-    table[API_KPRINT] = (void *)kprint;
-    table[API_PUTCHAR] = (void *)kernel_print_character;
+    table[API_KPRINT] = (void *)_print;
+    table[API_PUTCHAR] = (void *)_put_char;
     table[API_SLEEP] = (void *)sleep;
     table[API_BEEP] = (void *)beep;
 }
@@ -98,29 +99,29 @@ ubin_load_program(struct vfs_file_t *file)
     file->offset = 0;
     byts_rd = virtual_filesystem_read(file, conts, file->node->size);
     if (byts_rd < 0 || (uint64_t)byts_rd != file->node->size) {
-        kernel_print_log_variable("ubin_loader: couldn't read binary contents of %s",
+        _print_log_variable("ubin_loader: couldn't read binary contents of %s",
                                   NOT_DONE, file->node->name);
         goto fail;
     }
     hdr = (struct ubin_header_t *)conts;
     if (!UBIN_VALIDATE(hdr->magic)) {
-        kernel_print_log_variable("ubin_loader: unknown file format, not ubin",
+        _print_log_variable("ubin_loader: unknown file format, not ubin",
                                   NOT_DONE);
         goto fail;
     }
     if (hdr->header_size + hdr->code_size != file->node->size) {
-        kernel_print_log_variable("ubin_loader: size validation of ubin failed",
+        _print_log_variable("ubin_loader: size validation of ubin failed",
                                   NOT_DONE);
         goto fail;
     }
     if (hdr->machine != m_X86_64) {
-        kernel_print_log_variable("ubin_loader: unknown machine type",
+        _print_log_variable("ubin_loader: unknown machine type",
                                   NOT_DONE);
         goto fail;
     }
     if (hdr->header_size < sizeof(struct ubin_header_t)
         || hdr->entry_offset >= hdr->code_size) {
-        kernel_print_log_variable("ubin_loader: entry point out of bounds",
+        _print_log_variable("ubin_loader: entry point out of bounds",
                                   NOT_DONE);
         goto fail;
     }

@@ -1,4 +1,5 @@
 #include "ata_drv.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "blockdev.h"
 #include <stdint.h>
 
@@ -53,13 +54,13 @@ ata_read_sector(uint32_t lba, uint8_t *buffer)
 		status = inb(ATA_PRIMARY_STATUS);
 	if (!timeout)
 	{
-		kernel_print_log_variable("(DRV)ATA PIO timeout waiting for BSY. ", NOT_DONE);
+		_print_log_variable("(DRV)ATA PIO timeout waiting for BSY. ", NOT_DONE);
 		return -1;
 	}
 	/* check error bit */
 	if (status & 0x01)
 	{
-		kernel_print_log_variable("(DRV)Drive Rejected Read Command. ", NOT_DONE);
+		_print_log_variable("(DRV)Drive Rejected Read Command. ", NOT_DONE);
 		return -1;
 	}
 	uint32_t timeout2 = 1000000;
@@ -67,7 +68,7 @@ ata_read_sector(uint32_t lba, uint8_t *buffer)
 		status = inb(ATA_PRIMARY_STATUS);
 	if (!timeout2)
 	{
-		kernel_print_log_variable("(DRV)ATA PIO timeout waiting for !DRQ. ", NOT_DONE);
+		_print_log_variable("(DRV)ATA PIO timeout waiting for !DRQ. ", NOT_DONE);
 		return -1;
 	}
 	/* pull 256 word (512 bytes) out of the data channel port */
@@ -159,23 +160,23 @@ ata_identify(void)
 	uint16_t info[256];
 	for (int i = 0; i < 256; ++i)/*pull the 512 byte metadata*/
 		info[i] = inw(ATA_PRIMARY_DATA);
-	kprint("Vol ", WHITE); kernel_print_number(no_of_drives, WHITE); kprint(":\n", WHITE);
+	_print("Vol ", WHITE); _print_number(no_of_drives, WHITE); _print(":\n", WHITE);
 	// Drive model description string lives across words 27 to 46
-	kprint(" ", WHITE);
+	_print(" ", WHITE);
 	for (int i = 27; i <= 46; ++i)
 	{
 		char high = (char)(info[i] >> 8);
 		char low  = (char)(info[i] & 0xFF);
 
 		// ATA text standard streams characters byte-swapped
-		if (high != ' ') kernel_print_character(high, GREEN);
-		if (low != ' ')  kernel_print_character(low, GREEN);
+		if (high != ' ') _put_char(high, GREEN);
+		if (low != ' ')  _put_char(low, GREEN);
 	}
 	// Extract total 28-bit LBA sectors out of words 60 and 61
 	u32 total_sectors = ((u32)info[61] << 16) | info[60];
-	kprint(" (", WHITE);
-	kernel_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
-	kprint(" MB)\n", WHITE);
+	_print(" (", WHITE);
+	_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
+	_print(" MB)\n", WHITE);
 	return 1; // Drive successfully loaded!
 }
 
@@ -199,22 +200,22 @@ ata_identify_slave(void)
 	uint16_t info[256];
 	for (int i = 0; i < 256; ++i)/*pull the 512 byte metadata*/
 		info[i] = inw(ATA_PRIMARY_DATA);
-	kprint("Vol ", WHITE); kernel_print_number(no_of_drives, WHITE); kprint(":\n", WHITE);
+	_print("Vol ", WHITE); _print_number(no_of_drives, WHITE); _print(":\n", WHITE);
 	// Drive model description string lives across words 27 to 46
-	kprint(" ", WHITE);
+	_print(" ", WHITE);
 	for (int i = 27; i <= 46; ++i)
 	{
 		char high = (char)(info[i] >> 8);
 		char low  = (char)(info[i] & 0xFF);
 
 		// ATA text standard streams characters byte-swapped
-		if (high != ' ') kernel_print_character(high, GREEN);
-		if (low != ' ')  kernel_print_character(low, GREEN);
+		if (high != ' ') _put_char(high, GREEN);
+		if (low != ' ')  _put_char(low, GREEN);
 	}
 	// Extract total 28-bit LBA sectors out of words 60 and 61
 	u32 total_sectors = ((u32)info[61] << 16) | info[60];
-	kprint(" (", WHITE);
-	kernel_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
-	kprint(" MB)\n", WHITE);
+	_print(" (", WHITE);
+	_print_number((total_sectors * 512) / (1024 * 1024), GREEN);
+	_print(" MB)\n", WHITE);
 	return 1; // Drive successfully loaded!
 }

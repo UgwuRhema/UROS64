@@ -1,4 +1,5 @@
 #include "physical-mm.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "../VGA_funcs/VGA.h"
 
 /* 128 KiB in .bss */
@@ -21,9 +22,9 @@ static uint64_t pmm_canary = 0xdeadbeef;
 void
 pmm_init(uint32_t count, struct MemoryMapEntry_t *entries)
 {
-	kprint("pmm_init: count=", WHITE); kernel_print_number(count, WHITE);
-	kprint(" entries=", WHITE); kernel_print_hexadecimal((uint64_t)entries, WHITE);
-	kprint("\n", WHITE);
+	_print("pmm_init: count=", WHITE); _print_number(count, WHITE);
+	_print(" entries=", WHITE); _print_hexadecimal((uint64_t)entries, WHITE);
+	_print("\n", WHITE);
 	/* save entries state, not for anything in particular */
 	smap_saved = entries;
 	smap_saved_count = count;
@@ -60,10 +61,10 @@ pmm_init(uint32_t count, struct MemoryMapEntry_t *entries)
 	{
 		if (!bitmap_test(a / PAGE_SIZE)) { bitmap_set(a / PAGE_SIZE); free_pages--; }
 	}
-    kprint("pmm_init END: saved=", WHITE); kernel_print_hexadecimal((uint64_t)smap_saved, WHITE);
-    kprint(" count=", WHITE); kernel_print_number(smap_saved_count, WHITE);
-    kprint(" free=", WHITE); kernel_print_number(free_pages, WHITE);
-    kprint("\n", WHITE);
+    _print("pmm_init END: saved=", WHITE); _print_hexadecimal((uint64_t)smap_saved, WHITE);
+    _print(" count=", WHITE); _print_number(smap_saved_count, WHITE);
+    _print(" free=", WHITE); _print_number(free_pages, WHITE);
+    _print("\n", WHITE);
 }
 
 void *
@@ -97,22 +98,22 @@ pmm_free(void *page)
 void
 pmm_dump_stats(void)
 {
-	kprint("PMM: total pages = ", WHITE);
-	kernel_print_hexadecimal(TOTAL_PAGES, GREEN);
-	kprint("\nPMM: free pages = ", WHITE);
-	kernel_print_hexadecimal(free_pages, GREEN);
-	kprint("\n", WHITE);
+	_print("PMM: total pages = ", WHITE);
+	_print_hexadecimal(TOTAL_PAGES, GREEN);
+	_print("\nPMM: free pages = ", WHITE);
+	_print_hexadecimal(free_pages, GREEN);
+	_print("\n", WHITE);
 	/* let's try some tests here */
 	void *a = pmm_alloc();
 	void *b = pmm_alloc();
 	pmm_free(a);
 	void *c = pmm_alloc();
-	kprint("PMM: alloc a = ", WHITE); kernel_print_hexadecimal((uint64_t)a, GREEN);
-	kprint("  b = ", WHITE); kernel_print_hexadecimal((uint64_t)b, GREEN);
-	kprint("  c = ", WHITE); kernel_print_hexadecimal((uint64_t)c, GREEN);
-	kprint("\n", WHITE);
-	if (a == c && a != b) kprint("PMM: self-test OK\n", GREEN);
-	else kprint("PMM: self-test FAILED\n", GREEN);
+	_print("PMM: alloc a = ", WHITE); _print_hexadecimal((uint64_t)a, GREEN);
+	_print("  b = ", WHITE); _print_hexadecimal((uint64_t)b, GREEN);
+	_print("  c = ", WHITE); _print_hexadecimal((uint64_t)c, GREEN);
+	_print("\n", WHITE);
+	if (a == c && a != b) _print("PMM: self-test OK\n", GREEN);
+	else _print("PMM: self-test FAILED\n", GREEN);
 	/*the test pages must go back to the allocator, otherwise every boot
 	 *permanently leaks two frames*/
 	pmm_free(b);
@@ -126,30 +127,30 @@ kprint_size(uint64_t bytes)
         uint64_t gb_whole = bytes >> 30;
         uint64_t gb_frac  = (bytes >> 20) & 0x3FF;   /* 0..1023 */
         uint64_t tenths   = (gb_frac * 10) / 1024;   /* 0..9 */
-        kernel_print_number(gb_whole, WHITE);
-        kprint(".", WHITE);
-        kernel_print_number(tenths, WHITE);
-        kprint(" GB", WHITE);
+        _print_number(gb_whole, WHITE);
+        _print(".", WHITE);
+        _print_number(tenths, WHITE);
+        _print(" GB", WHITE);
     } else if (bytes >= (1ULL << 20)) {
-        kernel_print_number(bytes >> 20, WHITE);
-        kprint(" MB", WHITE);
+        _print_number(bytes >> 20, WHITE);
+        _print(" MB", WHITE);
     } else if (bytes >= (1ULL << 10)) {
-        kernel_print_number(bytes >> 10, WHITE);
-        kprint(" KB", WHITE);
+        _print_number(bytes >> 10, WHITE);
+        _print(" KB", WHITE);
     } else {
-        kernel_print_number(bytes, WHITE);
-        kprint(" B", WHITE);
+        _print_number(bytes, WHITE);
+        _print(" B", WHITE);
     }
 }
 
 void
 pmm_dump_map(void)
 {
-	kprint("dump_map: ptr=", WHITE); kernel_print_hexadecimal((uint64_t)smap_saved, WHITE);
-	kprint(" count=", WHITE); kernel_print_number(smap_saved_count, WHITE);
-	kprint(" free=", WHITE); kernel_print_number(free_pages, WHITE);
-	kprint("\n", WHITE);
-    kprint("Memory Map\n", GREEN);
+	_print("dump_map: ptr=", WHITE); _print_hexadecimal((uint64_t)smap_saved, WHITE);
+	_print(" count=", WHITE); _print_number(smap_saved_count, WHITE);
+	_print(" free=", WHITE); _print_number(free_pages, WHITE);
+	_print("\n", WHITE);
+    _print("Memory Map\n", GREEN);
     /* Compute installed usable RAM from SMAP */
     uint64_t usable_bytes = 0;
     uint32_t usable_regions = 0;
@@ -163,34 +164,34 @@ pmm_dump_map(void)
 		usable_regions++;
     }
     /* Summary */
-    kprint("Bitmap covers:  ", WHITE);
+    _print("Bitmap covers:  ", WHITE);
     kprint_size(TOTAL_PAGES * PAGE_SIZE);
-    kprint(" (", WHITE); kernel_print_number(TOTAL_PAGES, WHITE); kprint(" pages)\n", WHITE);
-    kprint("Installed RAM:  ", WHITE);
+    _print(" (", WHITE); _print_number(TOTAL_PAGES, WHITE); _print(" pages)\n", WHITE);
+    _print("Installed RAM:  ", WHITE);
     kprint_size(usable_bytes);
-    kprint(" (", WHITE); kernel_print_number(usable_bytes / PAGE_SIZE, WHITE); kprint(" pages)\n", WHITE);
-    kprint("Free:           ", WHITE);
+    _print(" (", WHITE); _print_number(usable_bytes / PAGE_SIZE, WHITE); _print(" pages)\n", WHITE);
+    _print("Free:           ", WHITE);
     kprint_size(free_pages * PAGE_SIZE);
-    kprint(" (", WHITE); kernel_print_number(free_pages, WHITE); kprint(" pages)\n", WHITE);
-    kprint("Used/Reserved:  ", WHITE);
+    _print(" (", WHITE); _print_number(free_pages, WHITE); _print(" pages)\n", WHITE);
+    _print("Used/Reserved:  ", WHITE);
     kprint_size((TOTAL_PAGES - free_pages) * PAGE_SIZE);
-    kprint(" (", WHITE); kernel_print_number(TOTAL_PAGES - free_pages, WHITE); kprint(" pages)\n", WHITE);
+    _print(" (", WHITE); _print_number(TOTAL_PAGES - free_pages, WHITE); _print(" pages)\n", WHITE);
     /* Per-region dump */
-    kprint("\nSMAP regions (", WHITE);
-    kernel_print_number(smap_saved_count, WHITE);
-    kprint(" total, ", WHITE);
-    kernel_print_number(usable_regions, WHITE);
-    kprint(" usable):\n", WHITE);
+    _print("\nSMAP regions (", WHITE);
+    _print_number(smap_saved_count, WHITE);
+    _print(" total, ", WHITE);
+    _print_number(usable_regions, WHITE);
+    _print(" usable):\n", WHITE);
     for (uint32_t i = 0; i < smap_saved_count; ++i) {
         struct MemoryMapEntry_t *e = &smap_saved[i];
-        if (e->type == 1) kprint("  [usable]   ", GREEN);
-        else              kprint("  [reserved] ", WHITE);
-        kernel_print_hexadecimal(e->base_address, WHITE);
-        kprint(" - ", WHITE);
-        kernel_print_hexadecimal(e->base_address + e->length, WHITE);
-        kprint("  ", WHITE);
+        if (e->type == 1) _print("  [usable]   ", GREEN);
+        else              _print("  [reserved] ", WHITE);
+        _print_hexadecimal(e->base_address, WHITE);
+        _print(" - ", WHITE);
+        _print_hexadecimal(e->base_address + e->length, WHITE);
+        _print("  ", WHITE);
         kprint_size(e->length);
-        kprint("\n", WHITE);
+        _print("\n", WHITE);
     }
 }
 
@@ -198,12 +199,12 @@ pmm_dump_map(void)
 void
 pmm_debug_state(const char *tag)
 {
-    kprint("[", WHITE); kprint(tag, WHITE); kprint("] ", WHITE);
-    kprint("saved=", WHITE); kernel_print_hexadecimal((uint64_t)smap_saved, WHITE);
-    kprint(" count=", WHITE); kernel_print_number(smap_saved_count, WHITE);
-    kprint(" free=", WHITE); kernel_print_number(free_pages, WHITE);
-    kprint(" canary=", WHITE); kernel_print_hexadecimal(pmm_canary, WHITE);
-    kprint("\n", WHITE);
+    _print("[", WHITE); _print(tag, WHITE); _print("] ", WHITE);
+    _print("saved=", WHITE); _print_hexadecimal((uint64_t)smap_saved, WHITE);
+    _print(" count=", WHITE); _print_number(smap_saved_count, WHITE);
+    _print(" free=", WHITE); _print_number(free_pages, WHITE);
+    _print(" canary=", WHITE); _print_hexadecimal(pmm_canary, WHITE);
+    _print("\n", WHITE);
 }
 
 uint64_t
@@ -244,11 +245,11 @@ pmm_installed_bytes(void)
 void
 smap_info(void)
 {
-	kprint("SMAP count= ", WHITE); kernel_print_hexadecimal(smap_saved_count, PURPLE); kprint("\n", WHITE);
+	_print("SMAP count= ", WHITE); _print_hexadecimal(smap_saved_count, PURPLE); _print("\n", WHITE);
 	for (uint32_t i = 0; i < smap_saved_count; i++) {
-		kprint("base_address=", WHITE); kernel_print_hexadecimal(smap_saved[i].base_address, PURPLE);
-		kprint("len=",  WHITE); kernel_print_hexadecimal(smap_saved[i].length, PURPLE);
-		kprint("type=", WHITE); kernel_print_hexadecimal(smap_saved[i].type, PURPLE);
-		kprint("\n", WHITE);
+		_print("base_address=", WHITE); _print_hexadecimal(smap_saved[i].base_address, PURPLE);
+		_print("len=",  WHITE); _print_hexadecimal(smap_saved[i].length, PURPLE);
+		_print("type=", WHITE); _print_hexadecimal(smap_saved[i].type, PURPLE);
+		_print("\n", WHITE);
 	}
 }

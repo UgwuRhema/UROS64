@@ -1,5 +1,6 @@
 #define ISR_STUB_IMPLEMENTATION /* emit the isr_stub_* bodies here (once) */
 #include "handlers.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 #include "kernel_apic.h"
 #include "../shell/shell.h"
 
@@ -9,30 +10,30 @@ panic_execption(const char *title, uint8_t vector, struct interrupt_frame *frame
 	__asm__ volatile ("cli");
 	clear_screen();
 
-    kprint("Kernel Panic\n", PURPLE);
-    kprint("Exception=", WHITE); kprint(title, WHITE); kprint("\n", WHITE);
-    kprint("Vector=#", WHITE); kernel_print_number(vector, WHITE); kprint("\n", WHITE);
-    kprint("Error=", WHITE); kernel_print_hexadecimal(frame->error_code, PURPLE); kprint("\n", WHITE);
+    _print("Kernel Panic\n", PURPLE);
+    _print("Exception=", WHITE); _print(title, WHITE); _print("\n", WHITE);
+    _print("Vector=#", WHITE); _print_number(vector, WHITE); _print("\n", WHITE);
+    _print("Error=", WHITE); _print_hexadecimal(frame->error_code, PURPLE); _print("\n", WHITE);
 
     /* Page Fault specific breakdown */
 		if (vector == 14 || vector == 13) {
-			kprint("Fault-Address=", WHITE); kernel_print_hexadecimal(additional_info, PURPLE); kprint("\n", WHITE);
-        kprint("Fault-Cause=", WHITE);
-        kprint((frame->error_code & 0x01) ? "[Page Present Protection Violation]" : "[Page Not Present]", WHITE);
-        kprint((frame->error_code & 0x02) ? "[Write Access]" : "[Read Access]", WHITE);
-        kprint("[Kernel]", WHITE);
-        kprint("\n", WHITE);
+			_print("Fault-Address=", WHITE); _print_hexadecimal(additional_info, PURPLE); _print("\n", WHITE);
+        _print("Fault-Cause=", WHITE);
+        _print((frame->error_code & 0x01) ? "[Page Present Protection Violation]" : "[Page Not Present]", WHITE);
+        _print((frame->error_code & 0x02) ? "[Write Access]" : "[Read Access]", WHITE);
+        _print("[Kernel]", WHITE);
+        _print("\n", WHITE);
     }
 
     /* CPU Register Dump from ISR Frame */
-    kprint("  Frame-Registers=\n", WHITE);
-    kprint("  rip=", WHITE); kernel_print_hexadecimal(frame->rip, PURPLE);
-    kprint("  cs=", WHITE); kernel_print_hexadecimal(frame->cs, PURPLE); kprint("\n", WHITE);
-    kprint("  rsp=", WHITE); kernel_print_hexadecimal(frame->rsp, PURPLE);
-    kprint("  ss=", WHITE); kernel_print_hexadecimal(frame->ss, PURPLE); kprint("\n", WHITE);
-    kprint("  rflags=", WHITE); kernel_print_hexadecimal(frame->rflags, PURPLE); kprint("\n\n", WHITE);
+    _print("  Frame-Registers=\n", WHITE);
+    _print("  rip=", WHITE); _print_hexadecimal(frame->rip, PURPLE);
+    _print("  cs=", WHITE); _print_hexadecimal(frame->cs, PURPLE); _print("\n", WHITE);
+    _print("  rsp=", WHITE); _print_hexadecimal(frame->rsp, PURPLE);
+    _print("  ss=", WHITE); _print_hexadecimal(frame->ss, PURPLE); _print("\n", WHITE);
+    _print("  rflags=", WHITE); _print_hexadecimal(frame->rflags, PURPLE); _print("\n\n", WHITE);
 
-    kprint("System Halted. Please reboot.\n", WHITE);
+    _print("System Halted. Please reboot.\n", WHITE);
     while (1)
         __asm__ volatile ("hlt");
 }
@@ -49,10 +50,10 @@ debug(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
 	(void)int_frame;clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #1: Debug Interrupt\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #1: Debug Interrupt\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -65,10 +66,10 @@ non_maskable_interrupt(void *frame)
 	(void)int_frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #2: Non maskable interrupt\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #2: Non maskable interrupt\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -81,10 +82,10 @@ break_point(void *frame)
 	(void)int_frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #3: Breakpoint interrupt\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #3: Breakpoint interrupt\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -97,10 +98,10 @@ overflow(void *frame)
 	(void)int_frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #4: Stack Overflow\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #4: Stack Overflow\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -113,10 +114,10 @@ bound_range_exceeded(void *frame)
 	(void)int_frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #5: Bound Range Exceeded\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #5: Bound Range Exceeded\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -134,10 +135,10 @@ device_not_available(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #7: Device not available\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #7: Device not available\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -149,11 +150,11 @@ double_fault(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Double Fault!\n", PURPLE);
-    kprint("Interrupt #8 | Error Code: ", WHITE); kernel_print_hexadecimal(int_frame->error_code, PURPLE);
-    kprint("\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Double Fault!\n", PURPLE);
+    _print("Interrupt #8 | Error Code: ", WHITE); _print_hexadecimal(int_frame->error_code, PURPLE);
+    _print("\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -165,11 +166,11 @@ invalid_tss(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #10: Invalid TSS | Error Code: ", WHITE); kernel_print_hexadecimal(int_frame->error_code, PURPLE);
-    kprint("\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #10: Invalid TSS | Error Code: ", WHITE); _print_hexadecimal(int_frame->error_code, PURPLE);
+    _print("\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -180,12 +181,12 @@ segment_not_present(void *frame)
     
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #11: Segment not present\n", WHITE);
-    kprint("Error Code: ", WHITE); kernel_print_hexadecimal(int_frame->error_code, PURPLE);
-    kprint("\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #11: Segment not present\n", WHITE);
+    _print("Error Code: ", WHITE); _print_hexadecimal(int_frame->error_code, PURPLE);
+    _print("\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -196,11 +197,11 @@ stack_segment_fault(void *frame)
     
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Stack Segmentation Fault!\n", PURPLE);
-    kprint("Interrupt #12 | Error Code: ", WHITE); kernel_print_hexadecimal(int_frame->error_code, PURPLE);
-    kprint("\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Stack Segmentation Fault!\n", PURPLE);
+    _print("Interrupt #12 | Error Code: ", WHITE); _print_hexadecimal(int_frame->error_code, PURPLE);
+    _print("\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -228,10 +229,10 @@ x87_fpu_error(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("x87 FPU Error\n", GREEN);
-    kprint("Interrupt #16\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("x87 FPU Error\n", GREEN);
+    _print("Interrupt #16\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -242,12 +243,12 @@ alignment_check(void *frame)
     
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #17: Alignment Check\n", WHITE);
-    kprint("Error Code: ", WHITE); kernel_print_hexadecimal(int_frame->error_code, PURPLE);
-    kprint("\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #17: Alignment Check\n", WHITE);
+    _print("Error Code: ", WHITE); _print_hexadecimal(int_frame->error_code, PURPLE);
+    _print("\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -259,10 +260,10 @@ machine_check(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #18: Machine Check\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #18: Machine Check\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -274,10 +275,10 @@ simd_error(void *frame)
     struct interrupt_frame *int_frame = (struct interrupt_frame *)frame;
 	(void)int_frame;
     clear_screen();
-    kprint("Kernel Panic\n", WHITE);
-    kprint("Fatal exception in interrupt!\n", WHITE);
-    kprint("Interrupt #19: SIMD Error\n", WHITE);
-    kprint("System Halted. Please reboot\n", WHITE);
+    _print("Kernel Panic\n", WHITE);
+    _print("Fatal exception in interrupt!\n", WHITE);
+    _print("Interrupt #19: SIMD Error\n", WHITE);
+    _print("System Halted. Please reboot\n", WHITE);
     while(1)
         __asm__ volatile ("hlt");
 };
@@ -435,7 +436,7 @@ com1_handler(void *frame)
     buffer_push(actual_char);
 	//i want to be able to write via the serial
 	//so i would comment this out
-	//kprint("COM1 activity!\n", WHITE);
+	//_print("COM1 activity!\n", WHITE);
 	lapic_eoi();
 }
 
