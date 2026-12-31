@@ -6,7 +6,7 @@
 #include <stdarg.h>
 
 /*8x16 fonts*/
-#include "font5x8.h"
+#include "font5x5.h"
 
 /*the VGA linear framebuffer for graphics
  * text was 0xb8000*/
@@ -23,7 +23,7 @@ extern void _draw_char(int, int, char,
                        unsigned char);
 extern void _put_char(char, unsigned char);
 extern void _print(const char *, unsigned char);
-/*formatted/log variants: status is enum status from VGA.h (DONE=0,NOT_DONE=1,ONLINE=2)*/
+/*formatted/log variants*/
 extern void _print_log_variable(const char *, int, ...);
 extern void _print_hexadecimal(uint64_t, unsigned char);
 extern void _print_number(uint64_t, unsigned char);

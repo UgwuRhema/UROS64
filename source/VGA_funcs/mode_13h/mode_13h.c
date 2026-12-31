@@ -1,8 +1,7 @@
 #include "mode_13h.h"
-#include "font5x8.h"
 
 #define FONT_W 5
-#define FONT_H 8
+#define FONT_H 5
 
 static int cur_x = 0, cur_y = 0;
 static unsigned char cur_fg = 15, cur_bg = 0;
@@ -54,7 +53,7 @@ _draw_char(int x, int y, char c,
            unsigned char bg)
 {
     /*get the current char's glyph*/
-    const unsigned char *glyph = font5x8[(unsigned char)c];
+    const unsigned char *glyph = font5x5[(unsigned char)c];
     for (int row = 0; row < FONT_H; ++row) {
         unsigned char bits = glyph[row];
         for (int col = 0; col < FONT_W; ++col) {
