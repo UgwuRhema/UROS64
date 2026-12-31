@@ -23,6 +23,8 @@ KER := ./source/uroskrnl/uroskrnl.elf
 KERN := ./source/uroskrnl/uroskrnl
 VGA := ./source/VGA_funcs/VGA.c
 VGA_O := ./source/VGA_funcs/VGA.o
+MODE13 := ./source/VGA_funcs/mode_13h/mode_13h.c
+MODE13_O := ./source/VGA_funcs/mode_13h/mode_13h.o
 FUNC := ./source/functions/functions.c
 FUNC_O := ./source/functions/functions.o
 INT := ./source/interrupts/interrupts.c
@@ -89,6 +91,7 @@ kernel:
 	$(AS) $(ASF2) -o $(KE_O) $(KE_SRC)
 	$(CC) $(CFLAGS)	-o $(K_O) $(K)
 	$(CC) $(CFLAGS) -o $(VGA_O) $(VGA)
+	$(CC) $(CFLAGS) -o $(MODE13_O) $(MODE13)
 	$(CC) $(CFLAGS) -o $(FUNC_O) $(FUNC)
 	$(CC) $(CFLAGS) -o $(HAND_O) $(HAND)
 	$(CC) $(CFLAGS) -o $(INT_O) $(INT)
@@ -108,7 +111,7 @@ kernel:
 	$(CC) $(CFLAGS) -o $(TOY_A_O) $(TOY_A)
 	$(LD) $(LDFLAGS) -T $(LINK) -o $(KER) $(KE_O) $(K_O) $(VGA_O) $(FUNC_O) $(INT_O) $(HAND_O) \
 	$(APIC_O) $(SHELL_O) $(MOUSE_O) $(PMM_O) $(SOUND_O) $(VMM_O) $(HEAP_O) $(ATA_O) $(BDEV_O) \
-	$(NOTHFS_O) $(VFS_O) $(PROC_O) $(UBIN_O) $(TOY_A_O)
+	$(NOTHFS_O) $(VFS_O) $(PROC_O) $(UBIN_O) $(TOY_A_O) $(MODE13_O)
 	$(shell command -v objcopy) -O binary $(KER) $(KERN)
 	cp $(KER) ./debug
 	rm -rf $(KER)

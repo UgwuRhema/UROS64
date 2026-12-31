@@ -16,6 +16,7 @@ typedef uint64_t u64;
 #include "../memory/toy_bump.h"
 #include "../program/ubin/ubin.h"
 #include "../program/program.h"
+#include "../VGA_funcs/mode_13h/mode_13h.h"
 
 void
 uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t *mmap_entries)
@@ -23,6 +24,8 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	idt_init();
 	kprint("Kernel loading...\n" , WHITE);
 	beep();
+	/*let's print for the first time in Mode 13!!*/
+	_draw_str(100, 75, "UROS Kernel Loading...", 'M', 'Q');
 	kprint("UROS(Unrestricted Runtime Operating System) KERNEL ", WHITE);
 	kprint("v0.01\n", GREEN);
 	kprint("x86-64-bit Unrestricted Kernel written in C & ASM, porting to URSL soon\n", WHITE);
