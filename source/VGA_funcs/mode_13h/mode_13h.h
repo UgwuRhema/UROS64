@@ -13,8 +13,13 @@
 #define ROWS 320
 #define COLS 200
 
+extern void _set_cursor(int, int);
 extern void _put_pixel(int, int, unsigned char);
-extern void _draw_char(char);
-extern void _draw_str(const char *);
+extern void _draw_char(int, int, char,
+                       unsigned char,
+                       unsigned char);
+//extern void _draw_str(const char *);
+extern void _put_char(char);
+extern void _print(const char *);
 
 #endif /*MODE13H_H*/

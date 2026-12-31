@@ -1,4 +1,5 @@
 #include "mode_13h.h"
+#include "font5x8.h"
 
 #define FONT_W 5
 #define FONT_H 8
@@ -7,7 +8,7 @@ static int cur_x = 0, cur_y = 0;
 static unsigned char cur_fg = 15, cur_bg = 0;
 
 /*just change the cursor*/
-static void 
+void 
 _set_cursor(int x, int y)
 {
     cur_x = x;
@@ -24,6 +25,22 @@ _put_pixel(int x, int y,
 }
 
 void
+_draw_char(int x, int y, char c,
+           unsigned char fg,
+           unsigned char bg)
+{
+    /*get the current char's glyph*/
+    const unsigned char *glyph = font5x8[(unsigned char)c];
+    for (int row = 0; row < FONT_H; ++row) {
+        unsigned char bits = glyph[row];
+        for (int col = 0; col < FONT_W; ++col) {
+            _put_pixel(x + col, y + row, (bits & 0x80) ? fg : bg);
+            bits = bits << 1;
+        }
+    }
+}
+
+void
 _put_char(char c)
 {
     if (c == '\n') { cur_x = 0; cur_y += FONT_H; }
@@ -37,13 +54,10 @@ _put_char(char c)
     if (cur_y + FONT_H > 200) { /*scroll up FONT_H lines*/ }
 }
 
-void
-_draw_str(const char *s)
+/*prints to screen*/
+void 
+_print(const char *s)
 {
-    int start_x = x;
-    for (; *s; s++)
-    {
-        if (*s == '\n') { x = start_x; y += FONT_H; }
-        else { _draw_char(x, y, *s, fg, bg); x += FONT_W; }
-    }
+    while (*s)
+        _put_char(*s++);
 }
