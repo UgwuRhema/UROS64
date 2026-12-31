@@ -53,7 +53,8 @@ _start:
 	;before jumping to protected mode let's set mode
 	;12
 	;; this is the 640x480 mode with 16 colors
-	mov ax, 0x0012
+	mov ah, 0x00
+	mov al, 0x13
 	int 0x10
 
 	;how do we initialize out frame buffer
