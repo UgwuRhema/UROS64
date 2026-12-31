@@ -14,11 +14,7 @@
 #define COLS 200
 
 extern void _put_pixel(int, int, unsigned char);
-extern void _draw_char(int, int, char,
-                       unsigned char,
-                       unsigned char);
-extern void _draw_str(int, int, const char *,
-                      unsigned char,
-                      unsigned char);
+extern void _draw_char(char);
+extern void _draw_str(const char *);
 
 #endif /*MODE13H_H*/

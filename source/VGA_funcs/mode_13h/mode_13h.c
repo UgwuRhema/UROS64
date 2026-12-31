@@ -3,6 +3,17 @@
 #define FONT_W 5
 #define FONT_H 8
 
+static int cur_x = 0, cur_y = 0;
+static unsigned char cur_fg = 15, cur_bg = 0;
+
+/*just change the cursor*/
+static void 
+_set_cursor(int x, int y)
+{
+    cur_x = x;
+    cur_y = y;
+}
+
 void
 _put_pixel(int x, int y,
           unsigned char colr)
@@ -13,29 +24,26 @@ _put_pixel(int x, int y,
 }
 
 void
-_draw_char(int x, int y, char ch,
-           unsigned char fg,
-           unsigned char bg)
+_put_char(char c)
 {
-    const unsigned char *glyph = font5x8[(unsigned char)ch];
-    for (int row = 0; row < FONT_H; ++row) {
-        unsigned char bits = glyph[row];
-        for (int col = 0; col < 5; col++) {
-            _put_pixel(x + col, y + row, (bits & 0x80) ? fg : bg);
-            bits = bits << 1;
-        }
+    if (c == '\n') { cur_x = 0; cur_y += FONT_H; }
+    else if (c == '\r') {cur_x = 0;}
+    else if (c == '\b') { if (cur_x >= FONT_W) cur_x -= FONT_W; }
+    else  {
+        if (cur_x + FONT_W > ROWS) { cur_x = 0; cur_y += FONT_H; } /*wrap*/
+        _draw_char(cur_x, cur_y, c, cur_fg, cur_bg);
+        cur_x += FONT_W;
     }
+    if (cur_y + FONT_H > 200) { /*scroll up FONT_H lines*/ }
 }
 
 void
-_draw_str(int x, int y, const char *s,
-          unsigned char fg,
-          unsigned char bg)
+_draw_str(const char *s)
 {
     int start_x = x;
     for (; *s; s++)
     {
         if (*s == '\n') { x = start_x; y += FONT_H; }
-        else { _draw_char(x, y, *s, fg, bg); x += 5; }
+        else { _draw_char(x, y, *s, fg, bg); x += FONT_W; }
     }
 }

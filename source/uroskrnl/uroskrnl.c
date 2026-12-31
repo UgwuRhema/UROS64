@@ -25,7 +25,7 @@ uroskrnl_main_entry_point(uint32_t memory_entries_count, struct MemoryMapEntry_t
 	kprint("Kernel loading...\n" , WHITE);
 	beep();
 	/*let's print for the first time in Mode 13!!*/
-	_draw_str(100, 120, "UROS Kernel Loading...", 15, 0);
+	_draw_str(100, 120, "Welcome to UROS64\nKernel Loading...", 15, 0);
 	kprint("UROS(Unrestricted Runtime Operating System) KERNEL ", WHITE);
 	kprint("v0.01\n", GREEN);
 	kprint("x86-64-bit Unrestricted Kernel written in C & ASM, porting to URSL soon\n", WHITE);
