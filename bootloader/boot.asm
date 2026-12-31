@@ -135,7 +135,7 @@ dap:
 dap_kernel:
 	db 0x10
 	db 0
-	dw 120 ;120 sectors for kernel...
+	dw 170 ;170 sectors for kernel...
 	dw 0x0000
 	dw 0x1000 ;0x10000
 	dq 3 ;start from sector 3
