@@ -110,11 +110,20 @@ read_stage2:
 	ret
 
 read_kernel:
+	;one int13h packet cannot cross a 64KiB boundary max 128 sectors,
+	;so read 48-sector chunks and advance dest segment + LBA.
+	;240 sectors = LBA3..242, stops before NothFS superblock at LBA256.
+	mov word [kernel_sectors_left], 240
+.loop:
 	mov si, dap_kernel
 	mov ah, 0x42
 	mov dl, [boot_drive]
 	int 0x13
 	jc err
+	add word [dap_kernel+6], 0x600
+	add word [dap_kernel+8], 48
+	sub word [kernel_sectors_left], 48
+	jnz .loop
 	ret
 
 err:
@@ -135,10 +144,11 @@ dap:
 dap_kernel:
 	db 0x10
 	db 0
-	dw 170 ;170 sectors for kernel...
+	dw 48 ;chunk size per int13h call, 240/48=5 chunks (see read_kernel loop)
 	dw 0x0000
 	dw 0x1000 ;0x10000
 	dq 3 ;start from sector 3
+kernel_sectors_left dw 0 ;total sectors to load, set in read_kernel (=240)
 
 ;memory constants, magic numbers
 NUM_MEMORY_ENTRIES_PTR equ 0x1000
